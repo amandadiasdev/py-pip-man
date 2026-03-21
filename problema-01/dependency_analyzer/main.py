@@ -2,9 +2,15 @@ import requests
 import json
 
 
-def request_api(url: str, method: str = "GET", body: str = None) -> dict:
-    """Performs an API request to the specified
-    URL with the given method and body.
+def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
+    """Performs an API request to the specified URL with the given method and body.
+
+    Currently, the function supports only "GET" and "POST" methods.
+    For "GET", the request body is ignored. For "POST", the body is sent as request data.
+
+    In the future, the function can be expanded to support other HTTP methods, such as "PUT", "DELETE", etc.,
+    and to handle different types of request body (for example, JSON, form data, etc.).
+    Additionally, error handling can be added to deal with API error responses or connection failures.
 
     Args:
         url (str): The URL to which the API request will be made.
@@ -22,14 +28,40 @@ def request_api(url: str, method: str = "GET", body: str = None) -> dict:
     return response.json()
 
 
+def parse_pypi_releases(pypi_api_response: dict) -> list:
+    """Parses the releases from the PyPI API response.
+
+    Args:
+        pypi_api_response (dict): The JSON response from the PyPI API.
+
+    Returns:
+        list: A list of parsed releases with version, upload_time, and file_size.
+    """
+    parsed_releases = []
+    for release_version_string, release_files_list in pypi_api_response[
+        "releases"
+    ].items():
+        if not release_files_list:
+            continue
+
+        for file_metadata in release_files_list:
+            print(f"  Upload time: {file_metadata['upload_time']}")
+            print(f"  File size: {file_metadata['size']} bytes")
+
+            parsed_releases.append(
+                {
+                    "version": release_version_string,
+                    "upload_time": file_metadata["upload_time"],
+                    "file_size": file_metadata["size"],
+                }
+            )
+
+    return parsed_releases
+
+
 def main():
+    print("---------------------------------")
     print("Hello from dependency-analyzer!")
-    print(
-        json.dumps(
-            request_api(url="https://pypi.org/pypi/requests/json", method="GET"),
-            indent=4,
-        )
-    )
 
 
 if __name__ == "__main__":
