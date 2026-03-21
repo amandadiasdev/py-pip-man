@@ -1,5 +1,6 @@
 import requests
 import json
+from datetime import datetime
 
 
 def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
@@ -45,8 +46,8 @@ def parse_pypi_releases(pypi_api_response: dict) -> list:
             continue
 
         for file_metadata in release_files_list:
-            print(f"  Upload time: {file_metadata['upload_time']}")
-            print(f"  File size: {file_metadata['size']} bytes")
+            # print(f"  Upload time: {file_metadata['upload_time']}")
+            # print(f"  File size: {file_metadata['size']} bytes")
 
             parsed_releases.append(
                 {
@@ -59,9 +60,36 @@ def parse_pypi_releases(pypi_api_response: dict) -> list:
     return parsed_releases
 
 
+def sort_releases_by_date(parsed_releases_list: list) -> list:
+    """Sorting releases by upload date (most recent first).
+
+    Args:
+        parsed_releases_list (list): List of parsed releases from parse_pypi_releases().
+
+    Returns:
+        list: Same list, sorted by upload_time from newest to oldest.
+    """
+    sorted_releases = sorted(
+        parsed_releases_list,
+        key=lambda release: datetime.fromisoformat(
+            release["upload_time"].replace("Z", "+00:00")
+        ),
+        reverse=True,
+    )
+    return sorted_releases
+
+
 def main():
     print("---------------------------------")
     print("Hello from dependency-analyzer!")
+    print("---------------------------------")
+    
+    pypi_response = make_api_request("https://pypi.org/pypi/requests/json")
+    parsed_releases = parse_pypi_releases(pypi_response)
+    sorted_releases = sort_releases_by_date(parsed_releases)
+    print("Sorted releases (most recent first):")
+    for release in sorted_releases:
+        print(f"Version: {release['version']}")
 
 
 if __name__ == "__main__":
