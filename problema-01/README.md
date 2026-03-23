@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="./DevTeamPy.jpeg" alt="DevTeamPy Logo" width="200" height="200" />
+    <img src="./docs/img/DevTeamPy.jpeg" alt="DevTeamPy Logo" width="200" height="200" />
     <h3 align="center">DevTeamPy Status Report</h3>
     <p align="center">🚀 O melhor time de Resolução de Problemas III 🚀</p>
     <p align="center"><a href="#" target="_blank">Projeto 1</a> &#183;
@@ -124,7 +124,7 @@ Nessa sprint foram realizados os processos fundamentais de levantamento e análi
 
 ### Diagramação
 
-![Fluxograma]()
+![Fluxograma](./)
 
 ## Prototipação -- Top-Down
 
@@ -211,7 +211,7 @@ def check_imported_libraries(asm, library_names: List[str]) -> List[str]:
     """
     pass
 
-def sintax_check(filename: str, patterns: dict, ) -> dict:
+def sintax_check(filename: str, patterns: dict) -> dict:
     """
     Finds incoscistences in the code:
     * Ghost dependencies
