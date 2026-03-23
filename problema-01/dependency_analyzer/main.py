@@ -95,12 +95,13 @@ def main():
     print("---------------------------------")
     print("Hello from dependency-analyzer!")
     print("---------------------------------")
-    pypi_response = make_api_request("https://pypi.org/pypi/numpy/json")
+    library_name = "numpy"
+
+    pypi_response = make_api_request(f"https://pypi.org/pypi/{library_name}/json")
     parsed_releases = parse_pypi_releases(pypi_response)
     sorted_releases = sort_releases_by_date(parsed_releases)
-    # print(json.dumps(sorted_releases, indent=4))
     print(
-        "Versions of the 'requests' package sorted by upload date (most recent first):"
+        f"Versions of the '{library_name}' package sorted by upload date (most recent first):"
     )
     for version in sorted_releases:
         print(f"Version: {version['version']}")
