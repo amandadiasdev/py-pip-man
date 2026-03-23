@@ -30,32 +30,44 @@ def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
 
 
 def parse_pypi_releases(pypi_api_response: dict) -> list:
-    """Parses the releases from the PyPI API response.
+    """Parsing releases from the PyPI API response.
+
+    This function extracts relevant metadata from each release available in the PyPI response.
+    The input dictionary contains a "releases" key, which maps version strings to lists of file metadata.
+    Each release may have zero or more files associated with it.
+
+    Processing logic:
+    1. Iterates over all version keys in the "releases" dictionary.
+    2. For each version, retrieves the list of file metadata dictionaries.
+    3. Skips versions with empty file lists (releases without artifacts).
+    4. For versions with files, extracts the first file metadata dictionary.
+    5. Constructs a cleaned dictionary containing only version, upload timestamp, and file size.
+    6. Appends the cleaned dictionary to the output list.
 
     Args:
-        pypi_api_response (dict): The JSON response from the PyPI API.
+        pypi_api_response (dict): The JSON response from the PyPI API containing package metadata and releases.
 
     Returns:
-        list: A list of parsed releases with version, upload_time, and file_size.
+        list: A list of dictionaries, each containing:
+            - version (str): Release version string (e.g., "1.0.0")
+            - upload_time_iso_8601 (str): ISO 8601 formatted upload timestamp
+            - file_size (int): File size in bytes
     """
+
     parsed_releases = []
-    for release_version_string, release_files_list in pypi_api_response[
-        "releases"
-    ].items():
-        if not release_files_list:
+
+    for key in pypi_api_response["releases"].keys():
+        raw_metadata = pypi_api_response["releases"].get(key)
+        if len(raw_metadata) < 1:
             continue
-
-        for file_metadata in release_files_list:
-            # print(f"  Upload time: {file_metadata['upload_time']}")
-            # print(f"  File size: {file_metadata['size']} bytes")
-
-            parsed_releases.append(
-                {
-                    "version": release_version_string,
-                    "upload_time": file_metadata["upload_time"],
-                    "file_size": file_metadata["size"],
-                }
-            )
+        file_metadata = raw_metadata[0]
+        parsed_releases.append(
+            {
+                "version": key,
+                "upload_time_iso_8601": file_metadata["upload_time_iso_8601"],
+                "file_size": file_metadata["size"],
+            }
+        )
 
     return parsed_releases
 
@@ -72,7 +84,7 @@ def sort_releases_by_date(parsed_releases_list: list) -> list:
     sorted_releases = sorted(
         parsed_releases_list,
         key=lambda release: datetime.fromisoformat(
-            release["upload_time"].replace("Z", "+00:00")
+            release["upload_time_iso_8601"].replace("Z", "+00:00")
         ),
         reverse=True,
     )
@@ -83,13 +95,15 @@ def main():
     print("---------------------------------")
     print("Hello from dependency-analyzer!")
     print("---------------------------------")
-    
-    pypi_response = make_api_request("https://pypi.org/pypi/requests/json")
+    pypi_response = make_api_request("https://pypi.org/pypi/numpy/json")
     parsed_releases = parse_pypi_releases(pypi_response)
     sorted_releases = sort_releases_by_date(parsed_releases)
-    print("Sorted releases (most recent first):")
-    for release in sorted_releases:
-        print(f"Version: {release['version']}")
+    # print(json.dumps(sorted_releases, indent=4))
+    print(
+        "Versions of the 'requests' package sorted by upload date (most recent first):"
+    )
+    for version in sorted_releases:
+        print(f"Version: {version['version']}")
 
 
 if __name__ == "__main__":
