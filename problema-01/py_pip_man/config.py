@@ -1,3 +1,7 @@
+"""
+Global configuration constants.
+"""
+
 DEFAULT_IGNORED_DIRS = {
     ".git",
     "__pycache__",
@@ -16,3 +20,6 @@ DEFAULT_IGNORED_DIRS = {
 DEFAULT_IGNORED_FILES = {
     ".DS_Store",
 }
+
+SUPPORTED_PY_EXTENSIONS = {".py"}
+SUPPORTED_REQ_FILES = {"requirements.txt", "pyproject.toml"}

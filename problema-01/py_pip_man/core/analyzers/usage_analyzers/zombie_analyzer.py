@@ -1,0 +1,50 @@
+"""
+Usage-level zombie analyzer.
+
+Same logic as the import-level zombie analyzer but operates on the merged
+observations of an entire project, where the "root" path replaces the
+single filename.
+"""
+
+from typing import Any, Dict, List, Set
+
+
+def analyze(observations: Dict[str, Any]) -> List[str]:
+    """
+    Return zombie dependencies at the usage level.
+
+    Args:
+        observations: Merged observations for the whole project.
+
+    Returns:
+        Sorted list of zombie dependency names.
+    """
+    resolved_usage: Set[str] = set(observations["usages"])
+
+    for alias, module in observations["aliases"].items():
+        if alias in observations["usages"]:
+            resolved_usage.add(module)
+
+    module_usage_map: Dict[str, Set[str]] = {}
+    for local_name, (module, _kind) in observations["bindings"].items():
+        module_usage_map.setdefault(module, set()).add(local_name)
+
+    for module, local_names in module_usage_map.items():
+        if local_names & observations["usages"]:
+            resolved_usage.add(module)
+
+    zombie: Set[str] = set()
+
+    for module in observations["modules"]:
+        if module not in resolved_usage:
+            zombie.add(module)
+
+    for local_name, (module, kind) in observations["bindings"].items():
+        if kind == "alias":
+            if local_name not in observations["usages"]:
+                zombie.add(module)
+        elif kind == "imported_item":
+            if local_name not in observations["usages"]:
+                zombie.add(local_name)
+
+    return sorted(zombie)
