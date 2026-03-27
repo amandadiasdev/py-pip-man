@@ -265,11 +265,16 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
     global_graph = DiGraph()
     merged_obs = _empty_observations()
 
+    # Collect per-file zombie results independently so that a name used in
+    # file A does not hide an unused import of the same name in file B.
+    per_file_zombies: Set[str] = set()
+
     for f in py_files:
         obs = py_extract_tokens(f)
         merged_obs = _merge_observations(merged_obs, obs)
         g = _build_graph(f, obs)
         global_graph = compose(global_graph, g)
+        per_file_zombies.update(usage_zombie.analyze(obs))
 
     req_modules: Set[str] = set()
     for f in req_files:
@@ -278,7 +283,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
 
     result: Dict[str, Any] = {
         "ghost_dependencies": import_ghost.analyze(merged_obs),
-        "zombie_dependencies": usage_zombie.analyze(merged_obs),
+        "zombie_dependencies": sorted(per_file_zombies),
     }
 
     used_modules = {
