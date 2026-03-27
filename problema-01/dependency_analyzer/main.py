@@ -98,13 +98,15 @@ def main():
     library_name = "numpy"
 
     pypi_response = make_api_request(f"https://pypi.org/pypi/{library_name}/json")
+    print(json.dumps(pypi_response, indent=4))
+    exit(0)
     parsed_releases = parse_pypi_releases(pypi_response)
     sorted_releases = sort_releases_by_date(parsed_releases)
-    print(
-        f"Versions of the '{library_name}' package sorted by upload date (most recent first):"
-    )
-    for version in sorted_releases:
-        print(f"Version: {version['version']}")
+    # print(
+    #     f"Versions of the '{library_name}' package sorted by upload date (most recent first):"
+    # )
+    # for version in sorted_releases:
+    #     print(f"Version: {version['version']}")
 
 
 if __name__ == "__main__":
