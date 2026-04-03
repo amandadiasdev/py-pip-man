@@ -1,8 +1,5 @@
 """
 Python source-file parser.
-
-Walks a file's AST via a NetworkX graph and fills an observations dictionary
-that all analyzers consume.
 """
 
 import ast
@@ -21,8 +18,9 @@ def _empty_observations() -> Dict[str, Any]:
     return {
         "modules": set(),
         "bindings": {},          # local_name -> (module, kind)
+        "symbols": {},           # unified metadata layer
         "imported_items": set(),
-        "aliases": {},           # local_alias -> module
+        "aliases": {},
         "locals": set(),
         "functions": set(),
         "classes": set(),
@@ -30,19 +28,32 @@ def _empty_observations() -> Dict[str, Any]:
     }
 
 
+def _attach_metadata(tree: ast.AST, observations: Dict[str, Any], filename: str) -> None:
+    import_locations: Dict[str, int] = {}
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                local = alias.asname or alias.name.split(".")[0]
+                import_locations[local] = node.lineno
+
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                local = alias.asname or alias.name
+                import_locations[local] = node.lineno
+
+    for local_name, (module, kind) in observations["bindings"].items():
+        observations["symbols"][local_name] = {
+            "name": local_name,
+            "module": module,
+            "kind": kind,
+            "file": filename,
+            "line": import_locations.get(local_name),
+            "version": None,
+        }
+
+
 def extract_tokens(filename: str) -> Dict[str, Any]:
-    """
-    Parse a Python file and collect observations.
-
-    Builds a NetworkX graph from the AST and traverses it in topological
-    order instead of using ``ast.walk``.
-
-    Args:
-        filename: Path to the Python file.
-
-    Returns:
-        Observations collected from the AST.
-    """
     observations = _empty_observations()
 
     with open(filename, "r", encoding="utf-8") as fh:
@@ -54,5 +65,7 @@ def extract_tokens(filename: str) -> Dict[str, Any]:
 
     for node in walk_ast_graph(ast_graph):
         process_node(node, dependency_graph, observations)
+
+    _attach_metadata(tree, observations, filename)
 
     return observations

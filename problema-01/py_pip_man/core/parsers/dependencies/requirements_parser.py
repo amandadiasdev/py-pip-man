@@ -3,38 +3,61 @@ Parser for ``requirements.txt`` files.
 """
 
 import re
-from typing import Set
+from typing import Any, Dict
 
 
 def _normalize_package_name(name: str) -> str:
-    """Normalize a package name to import-style (e.g. ``scikit-learn`` → ``sklearn``)."""
     return name.lower().replace("-", "_")
 
 
-def parse(content: str) -> Set[str]:
-    """
-    Extract package names from the content of a ``requirements.txt`` file.
+def _empty_observations() -> Dict[str, Any]:
+    return {
+        "modules": set(),
+        "bindings": {},
+        "symbols": {},
+        "imported_items": set(),
+        "aliases": {},
+        "locals": set(),
+        "functions": set(),
+        "classes": set(),
+        "usages": set(),
+    }
 
-    Args:
-        content: Raw file text.
 
-    Returns:
-        Set of normalized package names.
-    """
-    packages: Set[str] = set()
+def _extract_version(line: str) -> str | None:
+    match = re.search(r"([><=~!]=?.*)", line)
+    return match.group(1).strip() if match else None
 
-    for line in content.splitlines():
-        line = line.strip()
+
+def parse(filename: str, content: str) -> Dict[str, Any]:
+    observations = _empty_observations()
+
+    for lineno, raw_line in enumerate(content.splitlines(), start=1):
+        line = raw_line.strip()
 
         if not line or line.startswith("#"):
             continue
 
-        # Remove inline comments and environment markers.
-        line = line.split("#")[0].strip()
-        line = line.split(";")[0].strip()
+        line = line.split("#", 1)[0].strip()
+        line = line.split(";", 1)[0].strip()
 
         match = re.match(r"^[a-zA-Z0-9_\-\.]+", line)
-        if match:
-            packages.add(_normalize_package_name(match.group(0)))
+        if not match:
+            continue
 
-    return packages
+        name = _normalize_package_name(match.group(0))
+        version = _extract_version(line)
+
+        observations["modules"].add(name)
+        observations["bindings"][name] = (name, "dependency")
+
+        observations["symbols"][name] = {
+            "name": name,
+            "module": name,
+            "kind": "dependency",
+            "file": filename,
+            "line": lineno,
+            "version": version,
+        }
+
+    return observations

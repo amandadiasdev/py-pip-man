@@ -1,109 +1,168 @@
 """
-CLI utility helpers.
-
-Pure formatting functions — no I/O side-effects so they are trivially
-testable and reusable.
+CLI formatting helpers for py_pip_man.
 """
 
-from typing import Any, Dict, List
+from __future__ import annotations
+
+from typing import Any, Iterable, Mapping
+import os
+
+import click
 
 
-# ANSI colour codes
-_RESET  = "\033[0m"
-_BOLD   = "\033[1m"
-_RED    = "\033[91m"
-_YELLOW = "\033[93m"
-_GREEN  = "\033[92m"
-_CYAN   = "\033[96m"
-_DIM    = "\033[2m"
-
-
-def _colour(text: str, code: str) -> str:
-    return f"{code}{text}{_RESET}"
-
+# ---------------------------------------------------------------------------
+# Styling
+# ---------------------------------------------------------------------------
 
 def bold(text: str) -> str:
-    return _colour(text, _BOLD)
-
-
-def red(text: str) -> str:
-    return _colour(text, _RED)
-
-
-def yellow(text: str) -> str:
-    return _colour(text, _YELLOW)
-
-
-def green(text: str) -> str:
-    return _colour(text, _GREEN)
+    return click.style(text, bold=True)
 
 
 def cyan(text: str) -> str:
-    return _colour(text, _CYAN)
+    return click.style(text, fg="cyan")
+
+
+def red(text: str) -> str:
+    return click.style(text, fg="red")
+
+
+def green(text: str) -> str:
+    return click.style(text, fg="green")
 
 
 def dim(text: str) -> str:
-    return _colour(text, _DIM)
+    return click.style(text, dim=True)
 
+
+# ---------------------------------------------------------------------------
+# Sections
+# ---------------------------------------------------------------------------
 
 def section(title: str) -> str:
-    """Return a formatted section header."""
-    bar = "─" * (len(title) + 4)
-    return f"\n{bold(cyan(bar))}\n  {bold(title)}\n{bold(cyan(bar))}"
+    bar = "─" * max(10, len(title) + 2)
+    return f"\n{bar}\n  {title}\n{bar}"
 
 
-def bullet_list(items: List[str], colour_fn=None) -> str:
-    """Render a list of items as indented bullets."""
-    if not items:
-        return dim("  (none)")
+# ✅ RESTORED (fixes your crash)
+def bullet_list(items: Iterable[Any]) -> str:
     lines = []
     for item in items:
-        label = colour_fn(item) if colour_fn else item
-        lines.append(f"  • {label}")
-    return "\n".join(lines)
+        lines.append(f"  • {item}")
+    return "\n".join(lines) if lines else dim("  (none)")
 
 
-def format_result(result: Dict[str, Any]) -> str:
-    """
-    Format an analysis result dict into a human-readable report string.
+# ---------------------------------------------------------------------------
+# Normalization
+# ---------------------------------------------------------------------------
 
-    Args:
-        result: Dict returned by ``analyze_file`` or ``analyze_project``.
+def _normalize_result_section(section_value: Any) -> list[dict[str, Any]]:
+    if section_value is None:
+        return []
 
-    Returns:
-        Formatted multi-line string ready to be printed.
-    """
-    parts: List[str] = []
+    if isinstance(section_value, dict):
+        return section_value.get("items", []) or []
 
-    _SECTIONS = [
-        ("ghost_dependencies",   "👻  Ghost Dependencies",   yellow),
-        ("zombie_dependencies",  "🧟  Zombie Dependencies",  red),
-        ("missing_dependencies", "❌  Missing Dependencies", red),
-        ("unused_dependencies",  "🗑️   Unused Dependencies",  yellow),
+    if isinstance(section_value, list):
+        return section_value
+
+    return []
+
+
+# ---------------------------------------------------------------------------
+# Formatting helpers
+# ---------------------------------------------------------------------------
+
+def _shorten_path(path: str | None) -> str | None:
+    if not path:
+        return None
+    try:
+        return os.path.relpath(path)
+    except Exception:
+        return path
+
+
+def _format_item(item: Any) -> str:
+    if isinstance(item, str):
+        return item
+
+    if not isinstance(item, dict):
+        return str(item)
+    
+    meta_lines = []
+    for key in item:
+
+        if key in {"name", "file", "line", "version", "module", "kind"}:
+            continue
+
+        if not key.startswith("_"):
+            meta_lines.append(dim(f"    {key}: {item[key]}"))
+
+    name = item.get("name", "?")
+    file = _shorten_path(item.get("file"))
+    line = item.get("line")
+
+    main = cyan(str(name))
+
+    if file:
+        location = f"{file}"
+        if line is not None:
+            location += f":{line}"
+        meta_lines.append(dim(f"    at: {location}"))
+
+    if not meta_lines:
+        return f"{main}"
+
+    return "\n".join([f"{main}"] + meta_lines)
+
+
+# ---------------------------------------------------------------------------
+# Result formatting
+# ---------------------------------------------------------------------------
+
+def format_result(result: Mapping[str, Any]) -> str:
+    sections = [
+        ("👻  Ghost Dependencies", result.get("ghost_dependencies")),
+        ("🧟  Zombie Dependencies", result.get("zombie_dependencies")),
+        ("❌  Missing Dependencies", result.get("missing_dependencies")),
+        ("🗑️   Unused Dependencies", result.get("unused_dependencies")),
+        ("📦  Declared Dependencies", result.get("declared_dependencies")),
+        ("🕰️  Outdated Dependencies", result.get("outdated_dependencies")),
     ]
 
-    any_issues = False
+    output: list[str] = []
 
-    for key, title, colour_fn in _SECTIONS:
-        if key not in result:
+    for title, section_value in sections:
+        if section_value is None:
             continue
-        items: List[str] = result[key]
-        parts.append(section(title))
-        parts.append(bullet_list(items, colour_fn))
-        if items:
-            any_issues = True
 
-    if not any_issues:
-        parts.append(f"\n{green('✔  No issues found.')}")
+        items = _normalize_result_section(section_value)
 
-    return "\n".join(parts)
+        output.append(section(title))
+
+        if not items:
+            output.append(dim("  (none)"))
+            continue
+
+        for item in items:
+            formatted = _format_item(item)
+            lines = formatted.split("\n")
+
+            output.append(f"  • {lines[0]}")
+            for line in lines[1:]:
+                output.append(line)
+
+    return "\n".join(output)
 
 
-def format_graph_summary(graph) -> str:
-    """Return a brief summary of the dependency graph."""
-    n_nodes = graph.number_of_nodes()
-    n_edges = graph.number_of_edges()
-    return (
-        f"\n{bold('Dependency graph:')} "
-        f"{cyan(str(n_nodes))} nodes, {cyan(str(n_edges))} edges"
-    )
+# ---------------------------------------------------------------------------
+# Graph
+# ---------------------------------------------------------------------------
+
+def format_graph_summary(graph: Any) -> str:
+    try:
+        return (
+            section("Graph Summary")
+            + f"\n  Nodes: {graph.number_of_nodes()}\n  Edges: {graph.number_of_edges()}"
+        )
+    except Exception:
+        return section("Graph Summary") + "\n" + dim("  (unavailable)")

@@ -7,25 +7,12 @@ a specific module name (i.e. the file being analyzed).
 """
 
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from py_pip_man.core.parsers.source_code.utils import is_valid_token
 
 
-def analyze(filename: str, observations: Dict[str, Any]) -> List[str]:
-    """
-    Return usage-level ghost dependencies for a specific file.
-
-    The module's own name is added to the known-names set so self-references
-    are never flagged.
-
-    Args:
-        filename: Path to the analyzed source file.
-        observations: Collected observations from the parser.
-
-    Returns:
-        Sorted list of ghost dependency names.
-    """
+def analyze(filename: str, observations: Dict[str, Any]) -> Dict[str, Any]:
     module_name = os.path.splitext(os.path.basename(filename))[0]
 
     known_names = (
@@ -37,8 +24,29 @@ def analyze(filename: str, observations: Dict[str, Any]) -> List[str]:
         | {module_name}
     )
 
-    return sorted(
-        name
-        for name in observations["usages"]
-        if name not in known_names and is_valid_token(name)
-    )
+    symbols = observations.get("symbols", {})
+
+    items = []
+
+    for name in sorted(observations["usages"]):
+        if name in known_names or not is_valid_token(name):
+            continue
+
+        # ------------------------------------------------------------------
+        # Preserve metadata if available
+        # ------------------------------------------------------------------
+        meta = symbols.get(name, {})
+
+        items.append({
+            "name": name,
+            "file": meta.get("file"),
+            "line": meta.get("line"),
+            "version": meta.get("version"),
+            "module": meta.get("module"),
+            "kind": meta.get("kind", "usage"),
+        })
+
+    return {
+        "type": "ghost_dependencies",
+        "items": items,
+    }

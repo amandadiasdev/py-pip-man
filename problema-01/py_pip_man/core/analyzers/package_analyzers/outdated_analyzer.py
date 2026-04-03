@@ -8,77 +8,48 @@ This module intentionally has **no hard dependency** on ``pip`` internals —
 it shells out to ``pip index versions`` so it works in any Python environment.
 """
 
-import subprocess
-import sys
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List
 
+from py_pip_man.core.api_wrapper import get_latest_version
 
-def _get_installed_packages() -> Dict[str, str]:
+def analyze(dependencies: List[Dict]) -> List[Dict]:
     """
-    Return a mapping of {package_name: installed_version} for all packages
-    visible to the current interpreter.
-    """
-    result = subprocess.run(
-        [sys.executable, "-m", "pip", "list", "--format=freeze"],
-        capture_output=True,
-        text=True,
-    )
-    packages: Dict[str, str] = {}
-    for line in result.stdout.splitlines():
-        if "==" in line:
-            name, version = line.split("==", 1)
-            packages[name.lower()] = version.strip()
-    return packages
+    Identifies outdated dependencies by comparing the installed versions with the latest versions available on PyPI.
 
+    The function expects a dictionary of dependencies with the following structure:
+    {
+        "<library_name>": "<installed_version>",
+        ...
+    }
 
-def _get_latest_version(package: str) -> Optional[str]:
-    """
-    Query PyPI for the latest available version of *package*.
-
-    Returns ``None`` when the query fails or the package is not found.
-    """
-    result = subprocess.run(
-        [sys.executable, "-m", "pip", "index", "versions", package],
-        capture_output=True,
-        text=True,
-    )
-    # Output example: "package (x.y.z)"
-    for line in result.stdout.splitlines():
-        if "LATEST" in line.upper() or "Available versions" in line:
-            continue
-        if package.lower() in line.lower() and "(" in line:
-            try:
-                latest = line.split("(")[1].split(")")[0].strip()
-                return latest
-            except IndexError:
-                pass
-    return None
-
-
-def analyze(required_modules: List[str]) -> List[Dict[str, str]]:
-    """
-    Check which of the *required_modules* are outdated.
+    The output is a list of dictionaries, each containing the following structure:
+    [
+        {
+            "package": "<library_name>",
+            "installed": "<installed_version>",
+            "latest": "<latest_version_on_pypi>"
+        },
+        ...
+    ]
 
     Args:
-        required_modules: List of package names declared in requirements.
+        dependencies (dict): A dictionary of dependencies, where keys are package names and values are version specifications.
 
     Returns:
         List of dicts with keys ``package``, ``installed``, ``latest``
         for each outdated package.
     """
-    installed = _get_installed_packages()
-    outdated: List[Dict[str, str]] = []
+    outdated: List[Dict] = []
 
-    for module in required_modules:
-        key = module.lower()
-        current = installed.get(key)
-        if current is None:
-            continue  # not installed — skip (missing_dependencies handles this)
+    for dependency in dependencies:
+        dependency_name = dependency.get("name")
+        current_version = dependency.get("version")
+        
+        latest = get_latest_version(dependency_name)
 
-        latest = _get_latest_version(module)
-        if latest and latest != current:
+        if latest and latest != current_version:
             outdated.append(
-                {"package": module, "installed": current, "latest": latest}
+                {"name": dependency_name, "installed_version": current_version, "latest_version": latest}
             )
 
     return outdated
