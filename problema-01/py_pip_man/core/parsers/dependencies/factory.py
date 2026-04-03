@@ -6,25 +6,12 @@ Adding support for a new file format only requires registering it in
 """
 
 import os
-from typing import Any, Dict, Set
+from typing import Any, Dict
 
 from py_pip_man.core.parsers.dependencies import requirements_parser, lock_parser
 
 
-def _empty_observations() -> Dict[str, Any]:
-    return {
-        "modules": set(),
-        "bindings": {},
-        "imported_items": set(),
-        "aliases": {},
-        "locals": set(),
-        "functions": set(),
-        "classes": set(),
-        "usages": set(),
-    }
-
-
-# Maps basename → parse function (str → Set[str])
+# Maps basename → parse function (filename, content) → observations dict
 PARSERS = {
     "requirements.txt": requirements_parser.parse,
     "pyproject.toml": lock_parser.parse,
@@ -54,7 +41,4 @@ def extract_tokens(filename: str) -> Dict[str, Any]:
     with open(filename, "r", encoding="utf-8") as fh:
         content = fh.read()
 
-    packages: Set[str] = parser(content)
-    observations = _empty_observations()
-    observations["modules"].update(packages)
-    return observations
+    return parser(filename, content)

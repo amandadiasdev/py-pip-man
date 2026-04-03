@@ -2,25 +2,14 @@
 Zombie-import analyzer.
 
 A *zombie dependency* is an import that exists in the source file but is
-never referenced anywhere in the code.  These dead imports add noise and
+never referenced anywhere in the code. These dead imports add noise and
 may hide stale requirements.
 """
 
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, Set
 
 
-def analyze(observations: Dict[str, Any]) -> List[str]:
-    """
-    Return imports that are never used.
-
-    Args:
-        observations: Collected observations from the parser.
-
-    Returns:
-        Sorted list of zombie dependency names.
-    """
-    # Build the set of *resolved* usages — if an alias or a binding's local
-    # name is used, its backing module counts as used too.
+def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
     resolved_usage: Set[str] = set(observations["usages"])
 
     for alias, module in observations["aliases"].items():
@@ -49,4 +38,33 @@ def analyze(observations: Dict[str, Any]) -> List[str]:
             if local_name not in observations["usages"]:
                 zombie.add(local_name)
 
-    return sorted(zombie)
+    symbols = observations.get("symbols", {})
+
+    items = []
+
+    for name in sorted(zombie):
+        # ------------------------------------------------------------------
+        # Preserve metadata if available
+        # ------------------------------------------------------------------
+        meta = symbols.get(name, {})
+
+        # fallback: resolve via module
+        if not meta:
+            for sym in symbols.values():
+                if sym.get("module") == name:
+                    meta = sym
+                    break
+
+        items.append({
+            "name": name,
+            "file": meta.get("file"),
+            "line": meta.get("line"),
+            "version": meta.get("version"),
+            "module": meta.get("module"),
+            "kind": meta.get("kind", "import"),
+        })
+
+    return {
+        "type": "zombie_dependencies",
+        "items": items,
+    }

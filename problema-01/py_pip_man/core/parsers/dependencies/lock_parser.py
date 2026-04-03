@@ -1,62 +1,65 @@
 """
 Lightweight parser for ``pyproject.toml`` dependency sections.
-
-Supports:
-- ``[project].dependencies``
-- ``[tool.poetry.dependencies]``
 """
 
 import re
-from typing import Set
+from typing import Any, Dict
 
 
 def _normalize_package_name(name: str) -> str:
     return name.lower().replace("-", "_")
 
 
-def parse(content: str) -> Set[str]:
-    """
-    Extract package names from the content of a ``pyproject.toml`` file.
+def _empty_observations() -> Dict[str, Any]:
+    return {
+        "modules": set(),
+        "bindings": {},
+        "symbols": {},
+        "imported_items": set(),
+        "aliases": {},
+        "locals": set(),
+        "functions": set(),
+        "classes": set(),
+        "usages": set(),
+    }
 
-    Args:
-        content: Raw file text.
 
-    Returns:
-        Set of normalized package names.
-    """
-    packages: Set[str] = set()
-    in_dependencies_block = False
+def parse(filename: str, content: str) -> Dict[str, Any]:
+    observations = _empty_observations()
+    in_poetry = False
 
-    for line in content.splitlines():
+    for lineno, line in enumerate(content.splitlines(), start=1):
         stripped = line.strip()
 
-        if stripped in ("[project]", "[tool.poetry.dependencies]"):
-            in_dependencies_block = True
+        if stripped == "[tool.poetry.dependencies]":
+            in_poetry = True
             continue
 
         if stripped.startswith("[") and stripped.endswith("]"):
-            in_dependencies_block = False
+            in_poetry = False
             continue
 
-        if not in_dependencies_block or not stripped or stripped.startswith("#"):
+        if not in_poetry or "=" not in stripped:
             continue
 
-        # Skip the ``dependencies = [...]`` declaration line itself.
-        if "dependencies" in stripped and "=" in stripped:
+        name, rhs = stripped.split("=", 1)
+        name = _normalize_package_name(name.strip())
+
+        if name == "python":
             continue
 
-        # Poetry style: ``package = "^1.0"``
-        if "=" in stripped:
-            name = stripped.split("=")[0].strip()
-            packages.add(_normalize_package_name(name))
-            continue
+        version = rhs.strip().strip('"').strip("'")
 
-        # Array style: ``"fastapi>=0.1",``
-        match = re.search(r'"([^"]+)"', stripped)
-        if match:
-            raw = match.group(1)
-            pkg_match = re.match(r"^[a-zA-Z0-9_\-\.]+", raw)
-            if pkg_match:
-                packages.add(_normalize_package_name(pkg_match.group(0)))
+        observations["modules"].add(name)
+        observations["bindings"][name] = (name, "dependency")
 
-    return packages
+        observations["symbols"][name] = {
+            "name": name,
+            "module": name,
+            "kind": "dependency",
+            "file": filename,
+            "line": lineno,
+            "version": version,
+        }
+
+    return observations

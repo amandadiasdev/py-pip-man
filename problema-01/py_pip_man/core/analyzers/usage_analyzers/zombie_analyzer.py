@@ -6,19 +6,10 @@ observations of an entire project, where the "root" path replaces the
 single filename.
 """
 
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, Set
 
 
-def analyze(observations: Dict[str, Any]) -> List[str]:
-    """
-    Return zombie dependencies at the usage level.
-
-    Args:
-        observations: Merged observations for the whole project.
-
-    Returns:
-        Sorted list of zombie dependency names.
-    """
+def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
     resolved_usage: Set[str] = set(observations["usages"])
 
     for alias, module in observations["aliases"].items():
@@ -47,4 +38,33 @@ def analyze(observations: Dict[str, Any]) -> List[str]:
             if local_name not in observations["usages"]:
                 zombie.add(local_name)
 
-    return sorted(zombie)
+    symbols = observations.get("symbols", {})
+
+    items = []
+
+    for name in sorted(zombie):
+        # ------------------------------------------------------------------
+        # Preserve metadata if available
+        # ------------------------------------------------------------------
+        meta = symbols.get(name, {})
+
+        # fallback: try resolving via module
+        if not meta:
+            for sym in symbols.values():
+                if sym.get("module") == name:
+                    meta = sym
+                    break
+
+        items.append({
+            "name": name,
+            "file": meta.get("file"),
+            "line": meta.get("line"),
+            "version": meta.get("version"),
+            "module": meta.get("module"),
+            "kind": meta.get("kind", "import"),
+        })
+
+    return {
+        "type": "zombie_dependencies",
+        "items": items,
+    }
