@@ -1,62 +1,90 @@
 """
-Lightweight parser for ``pyproject.toml`` dependency sections.
-
-Supports:
-- ``[project].dependencies``
-- ``[tool.poetry.dependencies]``
+Lightweight parser for ``pyproject.toml`` dependency sections using pytoml.
 """
 
-import re
-from typing import Set
+from typing import Any, Dict
+import pytoml
 
 
 def _normalize_package_name(name: str) -> str:
     return name.lower().replace("-", "_")
 
 
-def parse(content: str) -> Set[str]:
+def _empty_observations() -> Dict[str, Any]:
+    return {
+        "modules": set(),
+        "bindings": {},
+        "symbols": {},
+        "imported_items": set(),
+        "aliases": {},
+        "locals": set(),
+        "functions": set(),
+        "classes": set(),
+        "usages": set(),
+    }
+
+
+def _extract_version(value: Any) -> str:
     """
-    Extract package names from the content of a ``pyproject.toml`` file.
-
-    Args:
-        content: Raw file text.
-
-    Returns:
-        Set of normalized package names.
+    Handles different TOML dependency formats:
+    - "requests" = "^2.31"
+    - requests = { version = "^2.31", extras = ["security"] }
+    - requests = "*"
     """
-    packages: Set[str] = set()
-    in_dependencies_block = False
+    if isinstance(value, str):
+        return value
 
-    for line in content.splitlines():
-        stripped = line.strip()
+    if isinstance(value, dict):
+        return value.get("version", "")
 
-        if stripped in ("[project]", "[tool.poetry.dependencies]"):
-            in_dependencies_block = True
+    return ""
+
+
+def parse(filename: str, content: str) -> Dict[str, Any]:
+    observations = _empty_observations()
+
+    try:
+        data = pytoml.loads(content)
+    except Exception:
+        return observations  # fail-safe
+
+    dependencies = {}
+
+    # PEP 621 style: [project]
+    project = data.get("project", {})
+    if "dependencies" in project:
+        for dep in project["dependencies"]:
+            # e.g. "requests>=2.0"
+            name = dep.split()[0].split(">=")[0].split("==")[0]
+            dependencies[name] = dep
+
+    # Poetry style: [tool.poetry.dependencies]
+    poetry_deps = (
+        data.get("tool", {})
+        .get("poetry", {})
+        .get("dependencies", {})
+    )
+
+    dependencies.update(poetry_deps)
+
+    for name, value in dependencies.items():
+        norm_name = _normalize_package_name(name)
+
+        if norm_name == "python":
             continue
 
-        if stripped.startswith("[") and stripped.endswith("]"):
-            in_dependencies_block = False
-            continue
+        version = _extract_version(value)
 
-        if not in_dependencies_block or not stripped or stripped.startswith("#"):
-            continue
+        observations["modules"].add(norm_name)
+        observations["bindings"][norm_name] = (norm_name, "dependency")
 
-        # Skip the ``dependencies = [...]`` declaration line itself.
-        if "dependencies" in stripped and "=" in stripped:
-            continue
+        observations["symbols"][norm_name] = {
+            "name": norm_name,
+            "module": norm_name,
+            "kind": "dependency",
+            "file": filename,
+            "line": None,  # pytoml doesn't preserve line numbers
+            "version": version,
+        }
 
-        # Poetry style: ``package = "^1.0"``
-        if "=" in stripped:
-            name = stripped.split("=")[0].strip()
-            packages.add(_normalize_package_name(name))
-            continue
-
-        # Array style: ``"fastapi>=0.1",``
-        match = re.search(r'"([^"]+)"', stripped)
-        if match:
-            raw = match.group(1)
-            pkg_match = re.match(r"^[a-zA-Z0-9_\-\.]+", raw)
-            if pkg_match:
-                packages.add(_normalize_package_name(pkg_match.group(0)))
-
-    return packages
+    return observations
