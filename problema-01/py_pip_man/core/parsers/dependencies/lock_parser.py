@@ -27,11 +27,24 @@ def _empty_observations() -> Dict[str, Any]:
 
 
 def _extract_version(pkg: Dict[str, Any]) -> str | None:
+    """
+    Reads the version field from a package entry.
+
+    Returns None if the field is missing or empty.
+    """
     version = pkg.get("version", "").strip()
     return version or None
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:
+    """
+    Reads a ``uv.lock`` or ``poetry.lock`` file and returns the list of dependencies.
+
+    The format is detected automatically from the filename. Both formats store
+    packages in ``[[package]]`` blocks, but with different fields:
+    - ``uv.lock`` marks the project itself with ``editable`` — those are skipped.
+    - ``poetry.lock`` separates packages by category — only ``main`` are kept.
+    """
     observations = _empty_observations()
 
     try:
