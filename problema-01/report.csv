@@ -1,0 +1,15 @@
+type,name,module,kind,file,line,version,installed_version,latest_version
+declared_dependencies,click,click,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,1.0,==8.3.1,,
+declared_dependencies,networkx,networkx,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,2.0,==3.4.2,,
+declared_dependencies,pandas,pandas,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,3.0,==2.3.3,,
+declared_dependencies,prompt_toolkit,prompt_toolkit,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,4.0,==3.0.52,,
+declared_dependencies,readchar,readchar,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,5.0,==4.2.1,,
+declared_dependencies,requests,requests,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,6.0,==2.33.1,,
+declared_dependencies,rich,rich,dependency,/home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/requirements.txt,7.0,==14.3.3,,
+outdated_dependencies,click,,,,,,==8.3.1,8.3.2
+outdated_dependencies,networkx,,,,,,==3.4.2,3.6.1
+outdated_dependencies,pandas,,,,,,==2.3.3,3.0.2
+outdated_dependencies,prompt_toolkit,,,,,,==3.0.52,3.0.52
+outdated_dependencies,readchar,,,,,,==4.2.1,4.2.1
+outdated_dependencies,requests,,,,,,==2.33.1,2.33.1
+outdated_dependencies,rich,,,,,,==14.3.3,14.3.3

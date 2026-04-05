@@ -59,11 +59,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
             dependencies[name] = dep
 
     # Poetry style: [tool.poetry.dependencies]
-    poetry_deps = (
-        data.get("tool", {})
-        .get("poetry", {})
-        .get("dependencies", {})
-    )
+    poetry_deps = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
 
     dependencies.update(poetry_deps)
 

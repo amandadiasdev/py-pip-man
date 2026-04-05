@@ -10,7 +10,6 @@ from typing import Any, Dict
 
 from py_pip_man.core.parsers.dependencies import requirements_parser, toml_parser, lock_parser
 
-
 # Maps basename → parse function (filename, content) → observations dict
 PARSERS = {
     "requirements.txt": requirements_parser.parse,
