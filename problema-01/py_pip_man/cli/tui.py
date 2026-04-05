@@ -3,11 +3,14 @@ from rich.table import Table
 from rich.panel import Panel
 from rich.text import Text
 
-import readchar
 import os
 
 from prompt_toolkit import prompt
 from prompt_toolkit.completion import PathCompleter
+from prompt_toolkit.key_binding import KeyBindings
+from prompt_toolkit.application import Application
+from prompt_toolkit.layout import Layout
+from prompt_toolkit.layout.containers import Window
 
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from py_pip_man.cli.utils import format_result, format_graph_summary
@@ -16,23 +19,36 @@ from py_pip_man.core.output.output_manager import export_results
 
 console = Console()
 
-settings = {
-    "ignored_dirs": [],
-    "output_format": "csv"
-}
+settings = {"ignored_dirs": [], "output_format": "csv"}
 
 
 # ---------- INPUT (AUTOCOMPLETE) ----------
 
-def input_path(message: str) -> str:
-    return prompt(
+
+def input_path(message: str, only_directories: bool = False) -> str | None:
+    bindings = KeyBindings()
+    escaped = [False]
+
+    @bindings.add("escape")
+    def handle_escape(event):
+        escaped[0] = True
+        event.app.exit(result="")
+
+    result = prompt(
         message,
-        completer=PathCompleter(expanduser=True),
+        completer=PathCompleter(expanduser=True, only_directories=only_directories),
         complete_while_typing=True,
+        key_bindings=bindings,
     )
+
+    if escaped[0]:
+        return None
+
+    return result.strip() or None
 
 
 # ---------- CORE UI HELPERS ----------
+
 
 def draw_menu(title, options, selected):
     console.clear()
@@ -53,32 +69,50 @@ def draw_menu(title, options, selected):
 
 
 def navigate(options, title):
-    selected = 0
+    result = [None]
+    selected = [0]
 
-    while True:
-        draw_menu(title, options, selected)
-        key = readchar.readkey()
+    bindings = KeyBindings()
 
-        if key == readchar.key.UP:
-            selected = (selected - 1) % len(options)
+    @bindings.add("up")
+    def move_up(event):
+        selected[0] = (selected[0] - 1) % len(options)
+        draw_menu(title, options, selected[0])
 
-        elif key == readchar.key.DOWN:
-            selected = (selected + 1) % len(options)
+    @bindings.add("down")
+    def move_down(event):
+        selected[0] = (selected[0] + 1) % len(options)
+        draw_menu(title, options, selected[0])
 
-        elif key == readchar.key.ENTER:
-            return selected
+    @bindings.add("enter")
+    def confirm(event):
+        result[0] = selected[0]
+        event.app.exit()
 
-        elif key == readchar.key.ESC:
-            return None
+    @bindings.add("escape")
+    def go_back(event):
+        result[0] = None
+        event.app.exit()
+
+    draw_menu(title, options, selected[0])
+
+    app = Application(
+        layout=Layout(Window()),
+        key_bindings=bindings,
+        full_screen=False,
+    )
+    app.run()
+
+    return result[0]
 
 
 # ---------- RESULT RENDERING ----------
+
 
 def show_result(graph, result):
     formatted = format_result(result)
     graph_summary = format_graph_summary(graph)
 
-    # Convert ANSI (click.style) → Rich-safe text
     content = Text.from_ansi(f"{formatted}\n\n{graph_summary}")
 
     console.print(
@@ -86,7 +120,7 @@ def show_result(graph, result):
             content,
             title="[bold green]Analysis Result[/bold green]",
             border_style="green",
-            expand=True
+            expand=True,
         )
     )
 
@@ -95,13 +129,23 @@ def show_result(graph, result):
 
 # ---------- SETTINGS MENU ----------
 
+
+def _prompt_with_esc(message: str) -> str | None:
+    bindings = KeyBindings()
+    escaped = [False]
+
+    @bindings.add("escape")
+    def _escape(event):
+        escaped[0] = True
+        event.app.exit(result="")
+
+    result = prompt(message, key_bindings=bindings)
+    return None if escaped[0] else result
+
+
 def settings_menu():
     while True:
-        options = [
-            "Ignored Directories",
-            "Default Output Format",
-            "Back"
-        ]
+        options = ["Ignored Directories", "Default Output Format", "Back"]
 
         choice = navigate(options, "SETTINGS")
 
@@ -113,7 +157,7 @@ def settings_menu():
             console.print("[bold]Current ignored directories:[/bold]")
             console.print(settings["ignored_dirs"])
 
-            new_dir = console.input("\nAdd directory: ")
+            new_dir = _prompt_with_esc("\nAdd directory: ")
             if new_dir:
                 settings["ignored_dirs"].append(new_dir)
 
@@ -121,69 +165,83 @@ def settings_menu():
             console.clear()
             console.print(f"[bold]Current format:[/bold] {settings['output_format']}")
 
-            fmt = console.input("New format (text): ")
+            fmt = _prompt_with_esc("New format (text): ")
             if fmt:
                 settings["output_format"] = fmt
 
 
 # ---------- MAIN MENU ----------
 
+
 def main_menu():
     while True:
-        options = [
-            "Import directory",
-            "Import file",
-            "Settings",
-            "Exit"
-        ]
-
-        choice = navigate(options, "MAIN MENU")
+        choice = navigate(
+            ["Import directory", "Import file", "Settings", "Exit"], "MAIN MENU"
+        )
 
         if choice is None or choice == 3:
             console.print("\n[bold red]Exiting...[/bold red]")
             break
 
         elif choice == 0:
-            path = os.path.abspath(input_path("\nDirectory path: "))
-            local_path = os.path.relpath(path)
+            raw = input_path("\nDirectory path: ", only_directories=True)
+            if not raw:
+                continue
+
+            path = os.path.abspath(raw)
+
+            if not os.path.exists(path):
+                console.print(f"[red]Path not found:[/red] {path}")
+                console.input("\nPress ENTER to continue...")
+                continue
 
             if not os.path.isdir(path):
-                console.print("[red]Invalid directory.[/red]")
+                console.print(f"[red]Not a directory:[/red] {path}")
+                console.input("\nPress ENTER to continue...")
                 continue
 
             with console.status("[cyan]Analyzing project...[/cyan]"):
                 try:
-                    graph, result = analyze_project(local_path)
-
-                    if settings["output_format"]:
-                        export_results(result, f"report", format_type=settings["output_format"])
-
+                    graph, result = analyze_project(path)
+                    export_results(
+                        result, "report", format_type=settings["output_format"]
+                    )
                 except Exception as e:
                     console.print(f"[red]Error:[/red] {e}")
+                    console.input("\nPress ENTER to continue...")
                     continue
 
             show_result(graph, result)
 
         elif choice == 1:
-            path = os.path.abspath(input_path("\nFile path: "))
-            local_path = os.path.relpath(path)
+            raw = input_path("\nFile path: ")
+            if not raw:
+                continue
+
+            path = os.path.abspath(raw)
+
+            if not os.path.exists(path):
+                console.print(f"[red]Path not found:[/red] {path}")
+                console.input("\nPress ENTER to continue...")
+                continue
 
             if not os.path.isfile(path):
-                console.print("[red]Invalid file.[/red]")
+                console.print(f"[red]Not a file:[/red] {path}")
+                console.input("\nPress ENTER to continue...")
                 continue
 
             with console.status("[cyan]Analyzing file...[/cyan]"):
                 try:
-                    graph, result = analyze_file(local_path)
-
-                    if settings["output_format"]:
-                        export_results([result], f"report", format_type=settings["output_format"])
+                    graph, result = analyze_file(path)
+                    export_results(
+                        result, "report", format_type=settings["output_format"]
+                    )
                 except Exception as e:
                     console.print(f"[red]Error:[/red] {e}")
+                    console.input("\nPress ENTER to continue...")
                     continue
 
             show_result(graph, result)
-
         elif choice == 2:
             settings_menu()
 
