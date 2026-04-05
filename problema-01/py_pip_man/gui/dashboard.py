@@ -37,10 +37,10 @@ estado = {
     "resultado": {},
     "graph": None,
     "caminho_analisado": None,
-    "tipo_analise": None, 
-    "val_declared": None, 
-
+    "tipo_analise": None,
+    "val_declared": None,
 }
+
 
 def obter_itens(resultado, chave):
     """
@@ -62,10 +62,11 @@ def obter_itens(resultado, chave):
 
     return []
 
+
 def montar_linhas_tabela(resultado: dict) -> list[dict]:
     linhas = []
 
-    for item in obter_itens(resultado, "declared-dependencies"):
+    for item in obter_itens(resultado, "declared_dependencies"):
         linhas.append({"nome": item.get("nome", "-"), "status": "declared"})
 
     for item in obter_itens(resultado, "ghost_dependencies"):
@@ -82,6 +83,7 @@ def montar_linhas_tabela(resultado: dict) -> list[dict]:
 
     linhas.sort(key=lambda item: (item["status"], item["nome"]))
     return linhas
+
 
 def calcular_contadores(resultado: dict) -> dict:
     declared = len(obter_itens(resultado, "declared_dependencies"))
@@ -101,13 +103,15 @@ def calcular_contadores(resultado: dict) -> dict:
         "unused": unused,
     }
 
+
 def filtrar_linhas(linhas: list[dict], filtro: str) -> list[dict]:
     """Filtra as linhas conforme o filtro selecionado."""
     if filtro == "todos":
         return linhas
     return [linha for linha in linhas if linha["status"] == filtro]
 
-#Interface
+
+# Interface
 def atualizar_metricas():
     """Atualiza os cards de métricas."""
     contadores = calcular_contadores(estado["resultado"])
@@ -118,6 +122,7 @@ def atualizar_metricas():
     estado["val_zombie"].config(text=str(contadores["zombie"]))
     estado["val_missing"].config(text=str(contadores["missing"]))
     estado["val_unused"].config(text=str(contadores["unused"]))
+
 
 def atualizar_texto_filtros():
     """Atualiza os textos dos filtros com contagem dinâmica."""
@@ -135,6 +140,7 @@ def atualizar_texto_filtros():
     for chave, botao in estado["botoes_filtro"].items():
         botao.config(text=textos[chave])
 
+
 def preencher_tabela():
     """Preenche a Treeview com base no filtro atual."""
     tree = estado["tree"]
@@ -144,18 +150,13 @@ def preencher_tabela():
     for item in tree.get_children():
         tree.delete(item)
 
-    linhas_filtradas = filtrar_linhas(
-        estado["linhas_tabela"],
-        estado["filtro_ativo"]
-    )
+    linhas_filtradas = filtrar_linhas(estado["linhas_tabela"], estado["filtro_ativo"])
 
     for linha in linhas_filtradas:
         tree.insert(
-            "",
-            "end",
-            values=(linha["nome"], linha["status"].upper()),
-            tags=("r",)
+            "", "end", values=(linha["nome"], linha["status"].upper()), tags=("r",)
         )
+
 
 def aplicar_filtro(chave: str):
     """Ativa o filtro selecionado e atualiza a tabela."""
@@ -163,12 +164,10 @@ def aplicar_filtro(chave: str):
 
     for nome, botao in estado["botoes_filtro"].items():
         ativo = nome == chave
-        botao.config(
-            bg=TAB_ON if ativo else BG,
-            fg=T_TITLE if ativo else T_MID
-        )
+        botao.config(bg=TAB_ON if ativo else BG, fg=T_TITLE if ativo else T_MID)
 
     preencher_tabela()
+
 
 def atualizar_label_caminho():
     """Atualiza o texto do card de upload."""
@@ -190,6 +189,7 @@ def atualizar_label_caminho():
 
     estado["lbl_arquivo"].config(text=texto)
 
+
 def exportar_csv():
     """Exporta a tabela atual para CSV."""
     if not estado["linhas_tabela"]:
@@ -197,9 +197,7 @@ def exportar_csv():
         return
 
     caminho = filedialog.asksaveasfilename(
-        title="Salvar CSV",
-        defaultextension=".csv",
-        filetypes=[("CSV", "*.csv")]
+        title="Salvar CSV", defaultextension=".csv", filetypes=[("CSV", "*.csv")]
     )
 
     if not caminho:
@@ -216,6 +214,7 @@ def exportar_csv():
     except OSError as erro:
         messagebox.showerror("Erro ao exportar CSV", str(erro))
 
+
 def exportar_relatorio():
     """Exporta um relatório textual."""
     if not estado["resultado"]:
@@ -225,7 +224,7 @@ def exportar_relatorio():
     caminho = filedialog.asksaveasfilename(
         title="Salvar relatório",
         defaultextension=".txt",
-        filetypes=[("Texto", "*.txt")]
+        filetypes=[("Texto", "*.txt")],
     )
 
     if not caminho:
@@ -258,12 +257,17 @@ def exportar_relatorio():
                 arquivo.write("\nGRAFO\n")
                 arquivo.write("-" * 50 + "\n")
                 arquivo.write(f"Número de nós: {estado['graph'].number_of_nodes()}\n")
-                arquivo.write(f"Número de arestas: {estado['graph'].number_of_edges()}\n")
+                arquivo.write(
+                    f"Número de arestas: {estado['graph'].number_of_edges()}\n"
+                )
 
-        messagebox.showinfo("Exportar Relatório", f"Relatório exportado com sucesso:\n{caminho}")
+        messagebox.showinfo(
+            "Exportar Relatório", f"Relatório exportado com sucesso:\n{caminho}"
+        )
 
     except OSError as erro:
         messagebox.showerror("Erro ao exportar relatório", str(erro))
+
 
 def processar_retorno_analise(graph, resultado: dict, caminho: str, tipo: str):
     """Atualiza o estado e a interface após a análise."""
@@ -278,6 +282,7 @@ def processar_retorno_analise(graph, resultado: dict, caminho: str, tipo: str):
     atualizar_texto_filtros()
     preencher_tabela()
 
+
 def analisar_arquivo():
     caminho = filedialog.askopenfilename(
         title="Selecionar arquivo",
@@ -286,7 +291,7 @@ def analisar_arquivo():
             ("Python", "*.py"),
             ("Requirements", "*.txt"),
             ("Todos", "*.*"),
-        ]
+        ],
     )
 
     if not caminho:
@@ -306,30 +311,30 @@ def analisar_arquivo():
     except Exception as erro:
         messagebox.showerror("Erro na análise", str(erro))
 
+
 def analisar_projeto():
     """Seleciona e analisa uma pasta de projeto."""
-    caminho = filedialog.askdirectory(
-        title="Selecionar pasta do projeto"
-    )
+    caminho = filedialog.askdirectory(title="Selecionar pasta do projeto")
 
     if not caminho:
         return
 
     try:
         graph, resultado = analyze_project(caminho)
-        
+
         if resultado is None:
-         raise ValueError("Nenhum resultado retornado")
+            raise ValueError("Nenhum resultado retornado")
 
         if not isinstance(resultado, dict):
-         raise ValueError("Formato de resultado inválido") 
-        
+            raise ValueError("Formato de resultado inválido")
+
         processar_retorno_analise(graph, resultado, caminho, "projeto")
-    
+
     except Exception as erro:
         messagebox.showerror("Erro na análise", str(erro))
 
-#interface
+
+# interface
 def configurar_estilo():
     estilo = ttk.Style()
     estilo.theme_use("clam")
@@ -371,6 +376,7 @@ def configurar_estilo():
         darkcolor=BG,
         lightcolor=BG,
     )
+
 
 def criar_cabecalho(parent):
     cabecalho = tk.Frame(parent, bg=HDR_BG, height=110)
@@ -445,6 +451,7 @@ def criar_cabecalho(parent):
         pady=10,
     ).pack(side="right")
 
+
 def criar_card_upload(parent):
     card = tk.Frame(
         parent,
@@ -510,6 +517,7 @@ def criar_card_upload(parent):
         pady=10,
     ).pack(side="left", padx=8)
 
+
 def criar_card_metrica(parent, titulo):
     card = tk.Frame(
         parent,
@@ -550,6 +558,7 @@ def criar_card_metrica(parent, titulo):
 
     return numero
 
+
 def criar_linha_metricas(parent):
     linha1 = tk.Frame(parent, bg=BG)
     linha1.pack(fill="x", pady=(0, 12))
@@ -564,6 +573,7 @@ def criar_linha_metricas(parent):
 
     estado["val_missing"] = criar_card_metrica(linha2, "Missing")
     estado["val_unused"] = criar_card_metrica(linha2, "Unused")
+
 
 def criar_filtros(parent):
     area = tk.Frame(parent, bg=BG, height=56)
@@ -603,6 +613,7 @@ def criar_filtros(parent):
         )
         botao.pack(side="left", padx=6)
         estado["botoes_filtro"][chave] = botao
+
 
 def criar_secao_tabela(parent):
     painel = tk.Frame(parent, bg=BG)
@@ -677,6 +688,7 @@ def criar_secao_tabela(parent):
 
     aplicar_filtro("todos")
 
+
 def construir_interface():
     root = estado["root"]
 
@@ -692,6 +704,7 @@ def construir_interface():
     criar_linha_metricas(corpo)
     criar_secao_tabela(corpo)
 
+
 def iniciar_gui():
     estado["root"] = tk.Tk()
     estado["root"].title("pypiman")
@@ -703,6 +716,7 @@ def iniciar_gui():
     construir_interface()
     atualizar_label_caminho()
     estado["root"].mainloop()
+
 
 if __name__ == "__main__":
     iniciar_gui()
