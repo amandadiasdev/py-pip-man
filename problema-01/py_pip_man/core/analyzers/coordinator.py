@@ -37,6 +37,7 @@ from py_pip_man.core.analyzers.package_analyzers import outdated_analyzer
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _empty_observations() -> Dict[str, Any]:
     return {
         "modules": set(),
@@ -137,7 +138,8 @@ def _iter_project_files(root: str) -> Tuple[List[str], List[str]]:
 
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [
-            d for d in dirnames
+            d
+            for d in dirnames
             if d not in DEFAULT_IGNORED_DIRS and d not in ignore_patterns
         ]
 
@@ -209,6 +211,7 @@ def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
 # Public API
 # ---------------------------------------------------------------------------
 
+
 def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
     if _is_python_file(filename):
         observations = py_extract_tokens(filename)
@@ -233,7 +236,19 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
             "declared_dependencies": {
                 "type": "declared_dependencies",
                 "items": list(observations.get("symbols", {}).values()),
-            }
+            },
+            "outdated_dependencies": {
+                "type": "outdated_dependencies",
+                "items": outdated_analyzer.analyze(
+                    [
+                        {
+                            "name": sym.get("name"),
+                            "version": sym.get("version"),
+                        }
+                        for sym in observations.get("symbols", {}).values()
+                    ]
+                ),
+            },
         }
 
     raise ValueError(f"Unsupported file: {filename}")
@@ -261,7 +276,8 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         declared_symbols.update(obs.get("symbols", {}))
 
     used_modules = {
-        m for m in merged_obs["modules"]
+        m
+        for m in merged_obs["modules"]
         if not _is_stdlib(m) and not _is_local_module(m, root)
     }
 
@@ -301,12 +317,15 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         },
         "outdated_dependencies": {
             "type": "outdated_dependencies",
-            "items": outdated_analyzer.analyze([
-                {
-                    "name": sym.get("name"),
-                    "version": sym.get("version"),
-                } for sym in declared_symbols.values()
-            ]),
+            "items": outdated_analyzer.analyze(
+                [
+                    {
+                        "name": sym.get("name"),
+                        "version": sym.get("version"),
+                    }
+                    for sym in declared_symbols.values()
+                ]
+            ),
         },
     }
 

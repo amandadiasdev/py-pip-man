@@ -22,10 +22,12 @@ from py_pip_man.cli.utils import (
 )
 
 from py_pip_man.core.output.output_manager import export_results
+from py_pip_man.cli.utils import plot_graph
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _extract_items(result_section):
     """
@@ -44,6 +46,7 @@ def _extract_items(result_section):
 # Root group
 # ---------------------------------------------------------------------------
 
+
 @click.group()
 @click.version_option(package_name="py_pip_man", prog_name="py_pip_man")
 def cli() -> None:
@@ -56,11 +59,16 @@ def cli() -> None:
 # analyze command
 # ---------------------------------------------------------------------------
 
+
 @cli.command("analyze")
 @click.argument("path", type=click.Path(exists=True))
 @click.option("--graph", "show_graph", is_flag=True, default=False)
 @click.option("--graph-edges", is_flag=True, default=False)
-@click.option("--output", type=click.Path(exists=False, dir_okay=True, file_okay=True), default=None)
+@click.option(
+    "--output",
+    type=click.Path(exists=False, dir_okay=True, file_okay=True),
+    default=None,
+)
 def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> None:
     click.echo(f"\n{bold('Analyzing:')} {cyan(os.path.abspath(path))}")
 
@@ -76,6 +84,9 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
         filepath, format = output.split(".", 1) if "." in output else (output, "json")
         export_results([result], filepath, format_type=format)
 
+    if show_graph:
+        plot_graph(dependency_graph)
+
     if show_graph or graph_edges:
         click.echo(format_graph_summary(dependency_graph))
 
@@ -90,16 +101,20 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
 # check command
 # ---------------------------------------------------------------------------
 
+
 @cli.command("check")
 @click.argument("path", type=click.Path(exists=True, file_okay=False, dir_okay=True))
 @click.option("--graph", "show_graph", is_flag=True, default=False)
-@click.option("--output", type=click.Path(exists=False, dir_okay=True, file_okay=True), default=None)
+@click.option(
+    "--output",
+    type=click.Path(exists=False, dir_okay=True, file_okay=True),
+    default=None,
+)
 def check_cmd(path: str, show_graph: bool, output: str) -> None:
     click.echo(f"\n{bold('Checking project:')} {cyan(os.path.abspath(path))}")
 
     try:
         dependency_graph, result = analyze_project(path)
-        print(dependency_graph)
     except Exception as exc:
         click.echo(red(f"\n✖  {exc}"), err=True)
         sys.exit(1)
@@ -112,8 +127,8 @@ def check_cmd(path: str, show_graph: bool, output: str) -> None:
 
     if show_graph:
         click.echo(format_graph_summary(dependency_graph))
+        plot_graph(dependency_graph)
 
-    # ✅ FIX HERE
     issues = (
         _extract_items(result.get("ghost_dependencies"))
         + _extract_items(result.get("zombie_dependencies"))
@@ -134,15 +149,18 @@ def menu_cmd() -> None:
     """
     main_menu()
 
+
 # ---------------------------------------------------------------------------
 # graph command
 # ---------------------------------------------------------------------------
+
 
 @cli.command("graph")
 @click.argument("path", type=click.Path(exists=True))
 @click.option("--edges", is_flag=True, default=False)
 @click.option("--nodes", is_flag=True, default=False)
-def graph_cmd(path: str, edges: bool, nodes: bool) -> None:
+@click.option("--graph", "show_graph", is_flag=True, default=False)
+def graph_cmd(path: str, edges: bool, nodes: bool, show_graph: bool) -> None:
     click.echo(f"\n{bold('Building graph for:')} {cyan(os.path.abspath(path))}")
 
     try:
@@ -155,6 +173,9 @@ def graph_cmd(path: str, edges: bool, nodes: bool) -> None:
         sys.exit(1)
 
     click.echo(format_graph_summary(dependency_graph))
+
+    if show_graph:
+        plot_graph(dependency_graph)
 
     if nodes:
         click.echo(section("Nodes"))

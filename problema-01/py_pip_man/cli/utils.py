@@ -9,10 +9,14 @@ import os
 
 import click
 
+import matplotlib.pyplot as plt
+import networkx as nx
+import sys
 
 # ---------------------------------------------------------------------------
 # Styling
 # ---------------------------------------------------------------------------
+
 
 def bold(text: str) -> str:
     return click.style(text, bold=True)
@@ -38,8 +42,9 @@ def dim(text: str) -> str:
 # Sections
 # ---------------------------------------------------------------------------
 
+
 def section(title: str) -> str:
-    bar = "─" * max(10, len(title) + 2)
+    bar = "─" * max(10, len(title) + 4)
     return f"\n{bar}\n  {title}\n{bar}"
 
 
@@ -54,6 +59,7 @@ def bullet_list(items: Iterable[Any]) -> str:
 # ---------------------------------------------------------------------------
 # Normalization
 # ---------------------------------------------------------------------------
+
 
 def _normalize_result_section(section_value: Any) -> list[dict[str, Any]]:
     if section_value is None:
@@ -72,6 +78,7 @@ def _normalize_result_section(section_value: Any) -> list[dict[str, Any]]:
 # Formatting helpers
 # ---------------------------------------------------------------------------
 
+
 def _shorten_path(path: str | None) -> str | None:
     if not path:
         return None
@@ -87,7 +94,7 @@ def _format_item(item: Any) -> str:
 
     if not isinstance(item, dict):
         return str(item)
-    
+
     meta_lines = []
     for key in item:
 
@@ -118,6 +125,7 @@ def _format_item(item: Any) -> str:
 # ---------------------------------------------------------------------------
 # Result formatting
 # ---------------------------------------------------------------------------
+
 
 def format_result(result: Mapping[str, Any]) -> str:
     sections = [
@@ -158,6 +166,7 @@ def format_result(result: Mapping[str, Any]) -> str:
 # Graph
 # ---------------------------------------------------------------------------
 
+
 def format_graph_summary(graph: Any) -> str:
     try:
         return (
@@ -166,3 +175,41 @@ def format_graph_summary(graph: Any) -> str:
         )
     except Exception:
         return section("Graph Summary") + "\n" + dim("  (unavailable)")
+
+
+def plot_graph(graph) -> None:
+    stdlib = sys.stdlib_module_names
+
+    external_modules = {
+        n
+        for n, d in graph.nodes(data=True)
+        if d.get("label") == "module" and n not in stdlib
+    }
+
+    file_graph = nx.DiGraph()
+
+    for src, dst in graph.edges():
+        if dst in external_modules:
+            file_graph.add_node(src, label="file")
+            file_graph.add_node(dst, label="module")
+            file_graph.add_edge(src, dst)
+
+    colors = [
+        "lightgreen" if d.get("label") == "file" else "lightblue"
+        for _, d in file_graph.nodes(data=True)
+    ]
+
+    plt.figure(figsize=(12, 8))
+    pos = nx.spring_layout(file_graph, seed=42, k=2)
+    nx.draw(
+        file_graph,
+        pos,
+        with_labels=True,
+        node_color=colors,
+        edge_color="gray",
+        node_size=3000,
+        font_size=9,
+        arrows=True,
+    )
+    plt.title("Files → External Dependencies")
+    plt.show()
