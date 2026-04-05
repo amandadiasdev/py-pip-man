@@ -26,7 +26,9 @@ def _empty_observations() -> Dict[str, Any]:
 
 def _extract_version(line: str) -> str | None:
     match = re.search(r"([><=~!]=?.*)", line)
-    return match.group(1).strip() if match else None
+    if match:
+        return match.group(1).lstrip("><~!=").strip()
+    return None
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:

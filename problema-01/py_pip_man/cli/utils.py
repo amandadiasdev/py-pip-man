@@ -98,7 +98,16 @@ def _format_item(item: Any) -> str:
     meta_lines = []
     for key in item:
 
-        if key in {"name", "file", "line", "version", "module", "kind"}:
+        if key in {
+            "name",
+            "file",
+            "line",
+            "version",
+            "module",
+            "kind",
+            "installed_version",
+            "latest_version",
+        }:
             continue
 
         if not key.startswith("_"):
@@ -109,6 +118,14 @@ def _format_item(item: Any) -> str:
     line = item.get("line")
 
     main = cyan(str(name))
+
+    # Format for outdated dependencies
+    installed = item.get("installed_version")
+    latest = item.get("latest_version")
+    if installed and latest:
+        if installed != latest:
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
+        return f"{main}\n{status_line}"
 
     if file:
         location = f"{file}"
