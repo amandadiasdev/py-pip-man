@@ -43,12 +43,7 @@ def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
     items = []
 
     for name in sorted(zombie):
-        # ------------------------------------------------------------------
-        # Preserve metadata if available
-        # ------------------------------------------------------------------
         meta = symbols.get(name, {})
-
-        # fallback: try resolving via module
         if not meta:
             for sym in symbols.values():
                 if sym.get("module") == name:

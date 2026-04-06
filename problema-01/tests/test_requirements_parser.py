@@ -1,18 +1,14 @@
 from py_pip_man.core.parsers.dependencies.requirements_parser import parse
 
-"""This module contains tests for the requirements.txt parser. It verifies that:
+"""This module contains tests for the requirements.txt parser. 
 
+
+Test coverage:
 - Packages are correctly extracted from the file content.
 - Version specifiers are properly parsed and associated with the correct package.
 - Comments and empty lines are ignored during parsing.
 - Package names are normalized by replacing hyphens with underscores.
 - An empty file results in an empty set of modules.
-
- How to run the tests:
- Entire tests: python -m pytest tests/
- Single test: python -m pytest tests/test_requirements_parser.py::test_parse_requirements
- Check tests details: python -m pytest tests/ -v
- 
     """
 
 

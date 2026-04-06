@@ -1,14 +1,6 @@
-"""Tests for the API wrapper that interacts with the PyPI JSON API."""
+"""This module contains tests for the API wrapper that interacts with the PyPI JSON API.
 
-import requests
-from py_pip_man.core.api_wrapper import (
-    make_api_request,
-    get_info,
-    get_latest_version,
-    get_attribute,
-)
-
-"""This module contains tests for the API wrapper that interacts with the PyPI JSON API. It verifies that:
+Test coverage:
 - The API wrapper correctly handles successful responses and various error conditions (HTTP errors, timeouts).
 - The `get_info` function returns the expected package data or an empty dictionary when the package is not found.
 - The `get_latest_version` function returns the correct version string or an empty string on failure.
@@ -19,6 +11,15 @@ from py_pip_man.core.api_wrapper import (
  Single test: python -m pytest tests/test_requirements_parser.py::test_parse_requirements
  Check tests details: python -m pytest tests/ -v
 """
+
+import requests
+from py_pip_man.core.api_wrapper import (
+    make_api_request,
+    get_info,
+    get_latest_version,
+    get_attribute,
+)
+
 
 FAKE_PYPI_RESPONSE = {
     "info": {
