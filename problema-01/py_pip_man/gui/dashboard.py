@@ -4,7 +4,7 @@ import csv
 import subprocess
 import tkinter as tk
 import tempfile
-from relatorio_pdf import gerar_relatorio_pdf
+from py_pip_man.gui.relatorio_pdf import gerar_relatorio_pdf
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from tkinter import ttk, filedialog, messagebox
 

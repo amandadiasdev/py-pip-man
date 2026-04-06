@@ -5,6 +5,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 
 
+
 def desenhar_cabecalho_pdf(pdf, largura, altura, logo_path):
     """
     Desenha o cabeçalho do relatório PDF.
@@ -47,19 +48,10 @@ def desenhar_cabecalho_pdf(pdf, largura, altura, logo_path):
 
     pdf.setFillColorRGB(0, 0, 0)
     pdf.setFont("Helvetica-Bold", 16)
-    pdf.drawRightString(
-        largura - 18 * mm,
-        altura - 20 * mm,
-        "Relatório"
-    )
+    pdf.drawRightString(largura - 18 * mm, altura - 20 * mm, "Relatório")
 
     pdf.setLineWidth(0.8)
-    pdf.line(
-        18 * mm,
-        altura - 38 * mm,
-        largura - 18 * mm,
-        altura - 38 * mm
-    )
+    pdf.line(18 * mm, altura - 38 * mm, largura - 18 * mm, altura - 38 * mm)
 
 
 def desenhar_rodape_pdf(pdf, largura):
@@ -272,16 +264,14 @@ def gerar_relatorio_pdf(caminho_pdf, logo_path, dados_relatorio):
 
     pdf.setFont("Helvetica", 11)
     pdf.drawString(
-        18 * mm,
-        y,
-        f"Tipo de análise: {dados_relatorio.get('tipo_analise', '---')}"
+        18 * mm, y, f"Tipo de análise: {dados_relatorio.get('tipo_analise', '---')}"
     )
     y -= 7 * mm
 
     pdf.drawString(
         18 * mm,
         y,
-        f"Projeto/Arquivo analisado: {dados_relatorio.get('nome_analisado', '---')}"
+        f"Projeto/Arquivo analisado: {dados_relatorio.get('nome_analisado', '---')}",
     )
     y -= 7 * mm
 
@@ -291,7 +281,7 @@ def gerar_relatorio_pdf(caminho_pdf, logo_path, dados_relatorio):
         y,
         f"Caminho analisado: {dados_relatorio.get('caminho_analisado', '---')}",
         tamanho_maximo=85,
-        espacamento=6
+        espacamento=6,
     )
 
     y -= 4 * mm
