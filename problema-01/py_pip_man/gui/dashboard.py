@@ -1,5 +1,10 @@
 import os
+import sys
+import csv
+import subprocess
 import tkinter as tk
+import tempfile
+from relatorio_pdf import gerar_relatorio_pdf
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from tkinter import ttk, filedialog, messagebox
 
@@ -21,6 +26,8 @@ T_MID = "#B0BCE0"
 BORDER = "#2B3E68"
 BLUE = "#57A7FF"
 
+LOGO_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "logo.png"))
+
 estado = {
     "root": None,
     "tree": None,
@@ -41,51 +48,110 @@ estado = {
     "val_declared": None,
 }
 
+def abrir_arquivo(caminho):
+    """Abre um arquivo no programa padrão do sistema operacional."""
+    try:
+        if sys.platform == "win32":
+            os.startfile(caminho)
+        elif sys.platform == "darwin":
+            subprocess.call(["open", caminho])
+        else:
+            subprocess.call(["xdg-open", caminho])
+    except OSError as erro:
+        messagebox.showerror("Erro ao abrir arquivo", str(erro))
 
 def obter_itens(resultado, chave):
     """
-    Retorna a lista de itens de uma categoria do resultado.
-    Aceita o formato novo do coordinator:
-    {
-        "ghost_dependencies": {
-            "type": "ghost_dependencies",
-            "items": [...]
-        }
-    }
+    Retorna uma lista de itens de uma determinada categoria do resultado da análise.
+
+    Esta função é robusta a diferentes formatos de retorno do coordinator, aceitando:
+    - Dicionários no formato: {"chave": {"items": [...]}}
+    - Listas diretas: {"chave": [...]}
+    - Variações de chave com "_" ou "-"
+
+    Parâmetros:
+        resultado (dict): Dicionário retornado pelo coordinator.
+        chave (str): Nome da categoria a ser extraída.
+
+    Retorno:
+        list: Lista de itens da categoria ou lista vazia caso não exista.
     """
-    bloco = resultado.get(chave, {})
+    bloco = resultado.get(chave)
+
+    if bloco is None:
+        if "_" in chave:
+            bloco = resultado.get(chave.replace("_", "-"))
+        elif "-" in chave:
+            bloco = resultado.get(chave.replace("-", "_"))
 
     if isinstance(bloco, dict):
         itens = bloco.get("items", [])
         if isinstance(itens, list):
             return itens
 
+    if isinstance(bloco, list):
+        return bloco
+
     return []
 
+def extrair_nome_item(item):
+    """Extrai o nome de um item, independentemente do formato."""
+    if isinstance(item, dict):
+        return item.get("name", item.get("nome", "-"))
+    return str(item)
 
-def montar_linhas_tabela(resultado: dict) -> list[dict]:
+def montar_linhas_tabela(resultado: dict) -> list:
+    """
+    Constrói a lista de linhas que será exibida na tabela da interface.
+
+    Cada linha contém o nome da dependência e seu status
+    (declared, ghost, zombie, missing, unused).
+
+    Parâmetros:
+        resultado (dict): Resultado retornado pela análise.
+
+    Retorno:
+        list: Lista de dicionários no formato:
+              {"nome": str, "status": str}
+    """
     linhas = []
 
-    for item in obter_itens(resultado, "declared_dependencies"):
-        linhas.append({"nome": item.get("nome", "-"), "status": "declared"})
+    categorias = [
+        ("declared_dependencies", "declared"),
+        ("ghost_dependencies", "ghost"),
+        ("zombie_dependencies", "zombie"),
+        ("missing_dependencies", "missing"),
+        ("unused_dependencies", "unused"),
+    ]
 
-    for item in obter_itens(resultado, "ghost_dependencies"):
-        linhas.append({"nome": item.get("name", "-"), "status": "ghost"})
-
-    for item in obter_itens(resultado, "zombie_dependencies"):
-        linhas.append({"nome": item.get("name", "-"), "status": "zombie"})
-
-    for item in obter_itens(resultado, "missing_dependencies"):
-        linhas.append({"nome": item.get("name", "-"), "status": "missing"})
-
-    for item in obter_itens(resultado, "unused_dependencies"):
-        linhas.append({"nome": item.get("name", "-"), "status": "unused"})
+    for chave, status in categorias:
+        for item in obter_itens(resultado, chave):
+            linhas.append({
+                "nome": extrair_nome_item(item),
+                "status": status,
+            })
 
     linhas.sort(key=lambda item: (item["status"], item["nome"]))
     return linhas
 
-
 def calcular_contadores(resultado: dict) -> dict:
+    """
+    Calcula as métricas de dependências para exibição nos cards da interface.
+
+    Parâmetros:
+        resultado (dict): Resultado da análise.
+
+    Retorno:
+        dict: Dicionário com contagem de cada tipo de dependência:
+              {
+                  "todos": int,
+                  "declared": int,
+                  "ghost": int,
+                  "zombie": int,
+                  "missing": int,
+                  "unused": int
+              }
+    """
     declared = len(obter_itens(resultado, "declared_dependencies"))
     ghost = len(obter_itens(resultado, "ghost_dependencies"))
     zombie = len(obter_itens(resultado, "zombie_dependencies"))
@@ -103,15 +169,12 @@ def calcular_contadores(resultado: dict) -> dict:
         "unused": unused,
     }
 
-
-def filtrar_linhas(linhas: list[dict], filtro: str) -> list[dict]:
+def filtrar_linhas(linhas: list, filtro: str) -> list:
     """Filtra as linhas conforme o filtro selecionado."""
     if filtro == "todos":
         return linhas
     return [linha for linha in linhas if linha["status"] == filtro]
 
-
-# Interface
 def atualizar_metricas():
     """Atualiza os cards de métricas."""
     contadores = calcular_contadores(estado["resultado"])
@@ -122,7 +185,6 @@ def atualizar_metricas():
     estado["val_zombie"].config(text=str(contadores["zombie"]))
     estado["val_missing"].config(text=str(contadores["missing"]))
     estado["val_unused"].config(text=str(contadores["unused"]))
-
 
 def atualizar_texto_filtros():
     """Atualiza os textos dos filtros com contagem dinâmica."""
@@ -140,7 +202,6 @@ def atualizar_texto_filtros():
     for chave, botao in estado["botoes_filtro"].items():
         botao.config(text=textos[chave])
 
-
 def preencher_tabela():
     """Preenche a Treeview com base no filtro atual."""
     tree = estado["tree"]
@@ -150,13 +211,18 @@ def preencher_tabela():
     for item in tree.get_children():
         tree.delete(item)
 
-    linhas_filtradas = filtrar_linhas(estado["linhas_tabela"], estado["filtro_ativo"])
+    linhas_filtradas = filtrar_linhas(
+        estado["linhas_tabela"],
+        estado["filtro_ativo"]
+    )
 
     for linha in linhas_filtradas:
         tree.insert(
-            "", "end", values=(linha["nome"], linha["status"].upper()), tags=("r",)
+            "",
+            "end",
+            values=(linha["nome"], linha["status"].upper()),
+            tags=("r",)
         )
-
 
 def aplicar_filtro(chave: str):
     """Ativa o filtro selecionado e atualiza a tabela."""
@@ -164,10 +230,12 @@ def aplicar_filtro(chave: str):
 
     for nome, botao in estado["botoes_filtro"].items():
         ativo = nome == chave
-        botao.config(bg=TAB_ON if ativo else BG, fg=T_TITLE if ativo else T_MID)
+        botao.config(
+            bg=TAB_ON if ativo else BG,
+            fg=T_TITLE if ativo else T_MID
+        )
 
     preencher_tabela()
-
 
 def atualizar_label_caminho():
     """Atualiza o texto do card de upload."""
@@ -189,88 +257,89 @@ def atualizar_label_caminho():
 
     estado["lbl_arquivo"].config(text=texto)
 
-
 def exportar_csv():
-    """Exporta a tabela atual para CSV."""
+    """
+    Exporta os resultados da análise para um arquivo CSV.
+
+    O arquivo é aberto automaticamente após a geração.
+    Exibe aviso caso não existam dados para exportação.
+    """
     if not estado["linhas_tabela"]:
         messagebox.showwarning("Exportar CSV", "Não há dados para exportar.")
         return
 
-    caminho = filedialog.asksaveasfilename(
-        title="Salvar CSV", defaultextension=".csv", filetypes=[("CSV", "*.csv")]
-    )
-
-    if not caminho:
-        return
-
     try:
-        with open(caminho, "w", encoding="utf-8", newline="") as arquivo:
-            arquivo.write("dependencia;status\n")
-            for linha in estado["linhas_tabela"]:
-                arquivo.write(f"{linha['nome']};{linha['status']}\n")
+        pasta_temp = tempfile.gettempdir()
+        caminho = os.path.join(pasta_temp, "resultado_dependencias.csv")
 
-        messagebox.showinfo("Exportar CSV", f"CSV exportado com sucesso:\n{caminho}")
+        with open(caminho, "w", encoding="utf-8", newline="") as arquivo:
+            writer = csv.writer(arquivo, delimiter=";")
+            writer.writerow(["dependencia", "status"])
+            for linha in estado["linhas_tabela"]:
+                writer.writerow([linha["nome"], linha["status"]])
+
+        abrir_arquivo(caminho)
 
     except OSError as erro:
         messagebox.showerror("Erro ao exportar CSV", str(erro))
 
-
 def exportar_relatorio():
-    """Exporta um relatório textual."""
+    """
+    Gera um relatório em PDF com os dados da análise e abre automaticamente.
+
+    Inclui:
+    - Informações da análise
+    - Contadores de dependências
+    - Lista detalhada
+    - Informações do grafo (se disponível)
+
+    Exibe mensagens de erro em caso de falha na geração.
+    """
     if not estado["resultado"]:
         messagebox.showwarning("Exportar Relatório", "Não há dados para exportar.")
         return
 
-    caminho = filedialog.asksaveasfilename(
-        title="Salvar relatório",
-        defaultextension=".txt",
-        filetypes=[("Texto", "*.txt")],
-    )
-
-    if not caminho:
-        return
-
-    contadores = calcular_contadores(estado["resultado"])
-
     try:
-        with open(caminho, "w", encoding="utf-8") as arquivo:
-            arquivo.write("RELATÓRIO DE ANÁLISE DE DEPENDÊNCIAS\n")
-            arquivo.write("=" * 50 + "\n\n")
-            arquivo.write(f"Tipo de análise: {estado['tipo_analise']}\n")
-            arquivo.write(f"Caminho analisado: {estado['caminho_analisado']}\n\n")
+        contadores = calcular_contadores(estado["resultado"])
 
-            arquivo.write("RESUMO\n")
-            arquivo.write("-" * 50 + "\n")
-            arquivo.write(f"Declared: {contadores['declared']}\n")
-            arquivo.write(f"Total: {contadores['todos']}\n")
-            arquivo.write(f"Ghost: {contadores['ghost']}\n")
-            arquivo.write(f"Zombie: {contadores['zombie']}\n")
-            arquivo.write(f"Missing: {contadores['missing']}\n")
-            arquivo.write(f"Unused: {contadores['unused']}\n\n")
+        nome_analisado = "---"
+        if estado["caminho_analisado"]:
+            nome_analisado = os.path.basename(estado["caminho_analisado"])
 
-            arquivo.write("DETALHAMENTO\n")
-            arquivo.write("-" * 50 + "\n")
-            for linha in estado["linhas_tabela"]:
-                arquivo.write(f"{linha['nome']} -> {linha['status']}\n")
+        dados_relatorio = {
+            "tipo_analise": estado["tipo_analise"] or "---",
+            "nome_analisado": nome_analisado,
+            "caminho_analisado": estado["caminho_analisado"] or "---",
+            "contadores": contadores,
+            "linhas": estado["linhas_tabela"],
+            "grafo": estado["graph"],
+        }
 
-            if estado["graph"] is not None:
-                arquivo.write("\nGRAFO\n")
-                arquivo.write("-" * 50 + "\n")
-                arquivo.write(f"Número de nós: {estado['graph'].number_of_nodes()}\n")
-                arquivo.write(
-                    f"Número de arestas: {estado['graph'].number_of_edges()}\n"
-                )
+        pasta_temp = tempfile.gettempdir()
+        caminho_pdf = os.path.join(pasta_temp, "relatorio_dependencias.pdf")
 
-        messagebox.showinfo(
-            "Exportar Relatório", f"Relatório exportado com sucesso:\n{caminho}"
-        )
+        gerar_relatorio_pdf(caminho_pdf, LOGO_PATH, dados_relatorio)
+
+        abrir_arquivo(caminho_pdf)
 
     except OSError as erro:
         messagebox.showerror("Erro ao exportar relatório", str(erro))
-
+    except ValueError as erro:
+        messagebox.showerror("Erro nos dados do relatório", str(erro))
 
 def processar_retorno_analise(graph, resultado: dict, caminho: str, tipo: str):
-    """Atualiza o estado e a interface após a análise."""
+    """
+    Processa o retorno da análise e atualiza o estado global e a interface gráfica.
+
+    Essa função centraliza a integração entre a camada de análise (coordinator)
+    e a GUI, preparando os dados para exibição.
+
+    Parâmetros:
+        graph: Grafo de dependências retornado pela análise.
+        resultado (dict): Resultado da análise.
+        caminho (str): Caminho do arquivo ou projeto analisado.
+        tipo (str): Tipo de análise ("arquivo" ou "projeto").
+    """
     estado["graph"] = graph
     estado["resultado"] = resultado
     estado["linhas_tabela"] = montar_linhas_tabela(resultado)
@@ -282,8 +351,13 @@ def processar_retorno_analise(graph, resultado: dict, caminho: str, tipo: str):
     atualizar_texto_filtros()
     preencher_tabela()
 
-
 def analisar_arquivo():
+    """
+    Abre um seletor de arquivos e executa a análise de um único arquivo.
+
+    Utiliza a função analyze_file do coordinator e trata possíveis erros
+    de leitura e inconsistência de dados retornados.
+    """
     caminho = filedialog.askopenfilename(
         title="Selecionar arquivo",
         filetypes=[
@@ -291,7 +365,7 @@ def analisar_arquivo():
             ("Python", "*.py"),
             ("Requirements", "*.txt"),
             ("Todos", "*.*"),
-        ],
+        ]
     )
 
     if not caminho:
@@ -308,13 +382,21 @@ def analisar_arquivo():
 
         processar_retorno_analise(graph, resultado, caminho, "arquivo")
 
-    except Exception as erro:
+    except ValueError as erro:
         messagebox.showerror("Erro na análise", str(erro))
-
+    except OSError as erro:
+        messagebox.showerror("Erro ao ler arquivo", str(erro))
 
 def analisar_projeto():
-    """Seleciona e analisa uma pasta de projeto."""
-    caminho = filedialog.askdirectory(title="Selecionar pasta do projeto")
+    """
+    Seleleciona e xecuta a análise de um projeto completo.
+
+    Utiliza a função analyze_project do coordinator e trata possíveis erros
+    de leitura e inconsistência de dados retornados.
+    """
+    caminho = filedialog.askdirectory(
+        title="Selecionar pasta do projeto"
+    )
 
     if not caminho:
         return
@@ -330,11 +412,11 @@ def analisar_projeto():
 
         processar_retorno_analise(graph, resultado, caminho, "projeto")
 
-    except Exception as erro:
+    except ValueError as erro:
         messagebox.showerror("Erro na análise", str(erro))
+    except OSError as erro:
+        messagebox.showerror("Erro ao ler projeto", str(erro))
 
-
-# interface
 def configurar_estilo():
     estilo = ttk.Style()
     estilo.theme_use("clam")
@@ -377,7 +459,6 @@ def configurar_estilo():
         lightcolor=BG,
     )
 
-
 def criar_cabecalho(parent):
     cabecalho = tk.Frame(parent, bg=HDR_BG, height=110)
     cabecalho.pack(fill="x")
@@ -389,11 +470,9 @@ def criar_cabecalho(parent):
     esquerda = tk.Frame(interno, bg=HDR_BG)
     esquerda.pack(side="left", anchor="w")
 
-    logo_path = os.path.join(os.path.dirname(__file__), "logo.png")
-
     try:
-        if Image is not None and ImageTk is not None and os.path.exists(logo_path):
-            imagem = Image.open(logo_path)
+        if Image is not None and ImageTk is not None and os.path.exists(LOGO_PATH):
+            imagem = Image.open(LOGO_PATH)
             imagem.thumbnail((420, 100))
             estado["logo_ref"] = ImageTk.PhotoImage(imagem)
             tk.Label(esquerda, image=estado["logo_ref"], bg=HDR_BG).pack(
@@ -402,15 +481,15 @@ def criar_cabecalho(parent):
         else:
             tk.Label(
                 esquerda,
-                text="pypiman",
+                text="pypipman",
                 bg=HDR_BG,
                 fg=T_TITLE,
                 font=("Helvetica", 24, "bold"),
             ).pack(anchor="w", padx=(5, 0), pady=(20, 0))
-    except Exception:
+    except OSError:
         tk.Label(
             esquerda,
-            text="pypiman",
+            text="pypipman",
             bg=HDR_BG,
             fg=T_TITLE,
             font=("Helvetica", 24, "bold"),
@@ -450,7 +529,6 @@ def criar_cabecalho(parent):
         padx=18,
         pady=10,
     ).pack(side="right")
-
 
 def criar_card_upload(parent):
     card = tk.Frame(
@@ -517,7 +595,6 @@ def criar_card_upload(parent):
         pady=10,
     ).pack(side="left", padx=8)
 
-
 def criar_card_metrica(parent, titulo):
     card = tk.Frame(
         parent,
@@ -558,7 +635,6 @@ def criar_card_metrica(parent, titulo):
 
     return numero
 
-
 def criar_linha_metricas(parent):
     linha1 = tk.Frame(parent, bg=BG)
     linha1.pack(fill="x", pady=(0, 12))
@@ -573,7 +649,6 @@ def criar_linha_metricas(parent):
 
     estado["val_missing"] = criar_card_metrica(linha2, "Missing")
     estado["val_unused"] = criar_card_metrica(linha2, "Unused")
-
 
 def criar_filtros(parent):
     area = tk.Frame(parent, bg=BG, height=56)
@@ -613,7 +688,6 @@ def criar_filtros(parent):
         )
         botao.pack(side="left", padx=6)
         estado["botoes_filtro"][chave] = botao
-
 
 def criar_secao_tabela(parent):
     painel = tk.Frame(parent, bg=BG)
@@ -688,7 +762,6 @@ def criar_secao_tabela(parent):
 
     aplicar_filtro("todos")
 
-
 def construir_interface():
     root = estado["root"]
 
@@ -704,10 +777,14 @@ def construir_interface():
     criar_linha_metricas(corpo)
     criar_secao_tabela(corpo)
 
-
 def iniciar_gui():
+    """
+    Inicializa e executa a interface gráfica da aplicação.
+
+    Configura a janela principal, estilos e componentes da GUI.
+    """
     estado["root"] = tk.Tk()
-    estado["root"].title("pypiman")
+    estado["root"].title("pypipman")
     estado["root"].geometry("1180x760")
     estado["root"].minsize(980, 700)
     estado["root"].configure(bg=BG)
@@ -717,6 +794,6 @@ def iniciar_gui():
     atualizar_label_caminho()
     estado["root"].mainloop()
 
-
 if __name__ == "__main__":
     iniciar_gui()
+  
