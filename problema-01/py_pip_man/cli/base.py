@@ -23,7 +23,7 @@ from py_pip_man.cli.utils import (
 
 from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.cli.utils import plot_graph
-from py_pip_man.gui.dashboard import iniciar_gui
+from py_pip_man.gui.dashboard import start_gui
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -192,5 +192,4 @@ def graph_cmd(path: str, edges: bool, nodes: bool, show_graph: bool) -> None:
 @cli.command("gui")
 def gui_cmd() -> None:
     """Launch graphical interface."""
-
-    iniciar_gui()
+    start_gui()
