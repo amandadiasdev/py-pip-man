@@ -3,10 +3,11 @@ import sys
 import csv
 import subprocess
 import tkinter as tk
-import tempfile
 from py_pip_man.gui.report_pdf import generate_pdf_report
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from tkinter import ttk, filedialog, messagebox
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 try:
     from PIL import Image, ImageTk
@@ -46,6 +47,12 @@ state = {
     "analyzed_path": None,
     "analysis_type": None,
     "val_declared": None,
+    "chart_frame": None,
+    "table_container": None,
+    "chart_canvas": None,
+    "btn_analyze": None,
+    "selected_path": None,
+    "selected_type": None,
 }
 
 
@@ -229,14 +236,30 @@ def fill_table():
 
 
 def apply_filter(key: str):
-    """Activates the selected filter and updates the table."""
     state["active_filter"] = key
 
     for name, button in state["filter_buttons"].items():
         active = name == key
         button.config(bg=TAB_ON if active else BG, fg=T_TITLE if active else T_MID)
 
-    fill_table()
+    if key == "charts":
+        state["table_container"].pack_forget()
+
+        if state["chart_frame"] is None:
+            state["chart_frame"] = tk.Frame(
+                state["table_container"].master,
+                bg=BG,
+            )
+
+        state["chart_frame"].pack(fill="both", expand=True)
+        update_chart()
+
+    else:
+        if state["chart_frame"] is not None:
+            state["chart_frame"].pack_forget()
+
+        state["table_container"].pack(fill="both", expand=True)
+        fill_table()
 
 
 def update_path_label():
@@ -374,50 +397,22 @@ def analyze_file_action():
     if not path:
         return
 
-    try:
-        graph, result = analyze_file(path)
-
-        if result is None:
-            raise ValueError("No result returned")
-
-        if not isinstance(result, dict):
-            raise ValueError("Invalid result format")
-
-        process_analysis_result(graph, result, path, "file")
-
-    except ValueError as error:
-        messagebox.showerror("Analysis error", str(error))
-    except OSError as error:
-        messagebox.showerror("Error reading file", str(error))
+    state["selected_path"] = path
+    state["selected_type"] = "file"
+    state["lbl_file"].config(text=f"Selected file: {os.path.basename(path)}")
+    state["btn_analyze"].config(state="normal")
 
 
 def analyze_project_action():
-    """
-    Opens a folder selector and runs the analysis on a complete project.
-
-    Uses analyze_project from the coordinator and handles possible
-    read errors and inconsistent return data.
-    """
     path = filedialog.askdirectory(title="Select project folder")
 
     if not path:
         return
 
-    try:
-        graph, result = analyze_project(path)
-
-        if result is None:
-            raise ValueError("No result returned")
-
-        if not isinstance(result, dict):
-            raise ValueError("Invalid result format")
-
-        process_analysis_result(graph, result, path, "project")
-
-    except ValueError as error:
-        messagebox.showerror("Analysis error", str(error))
-    except OSError as error:
-        messagebox.showerror("Error reading project", str(error))
+    state["selected_path"] = path
+    state["selected_type"] = "project"
+    state["lbl_file"].config(text=f"Selected project: {os.path.basename(path)}")
+    state["btn_analyze"].config(state="normal")
 
 
 def configure_style():
@@ -534,6 +529,34 @@ def build_header(parent):
     ).pack(side="right")
 
 
+def run_analysis():
+    path = state["selected_path"]
+    analysis_type = state["selected_type"]
+
+    if not path:
+        return
+
+    state["btn_analyze"].config(state="disabled")
+    state["lbl_file"].config(text="Analyzing... please wait")
+    state["root"].update()
+
+    try:
+        if analysis_type == "file":
+            graph, result = analyze_file(path)
+        else:
+            graph, result = analyze_project(path)
+
+        if result is None or not isinstance(result, dict):
+            raise ValueError("Invalid result format")
+
+        process_analysis_result(graph, result, path, analysis_type)
+
+    except (ValueError, OSError) as error:
+        messagebox.showerror("Analysis error", str(error))
+        state["lbl_file"].config(text=f"Selected: {os.path.basename(path)}")
+        state["btn_analyze"].config(state="normal")
+
+
 def build_upload_card(parent):
     card = tk.Frame(
         parent,
@@ -541,9 +564,9 @@ def build_upload_card(parent):
         highlightbackground=BORDER,
         highlightthickness=1,
         bd=0,
-        height=170,
+        height=200,
     )
-    card.pack(fill="x", pady=(0, 12))
+    card.pack(fill="x", pady=(0, 8))
     card.pack_propagate(False)
 
     tk.Label(
@@ -552,7 +575,7 @@ def build_upload_card(parent):
         bg=CARD,
         fg=T_TITLE,
         font=("Helvetica", 13, "bold"),
-    ).pack(pady=(18, 8))
+    ).pack(pady=(20, 15))
 
     state["lbl_file"] = tk.Label(
         card,
@@ -578,7 +601,7 @@ def build_upload_card(parent):
         bd=0,
         font=("Helvetica", 11, "bold"),
         cursor="hand2",
-        padx=18,
+        padx=12,
         pady=10,
     ).pack(side="left", padx=8)
 
@@ -594,9 +617,27 @@ def build_upload_card(parent):
         bd=0,
         font=("Helvetica", 11, "bold"),
         cursor="hand2",
-        padx=18,
+        padx=12,
         pady=10,
     ).pack(side="left", padx=8)
+    
+    state["btn_analyze"] = tk.Button(
+        card,
+        text="▶ Analyze",
+        command=run_analysis,
+        bg="#2E7D32",
+        fg="white",
+        activebackground="#388E3C",
+        activeforeground="white",
+        relief="flat",
+        bd=0,
+        font=("Helvetica", 11, "bold"),
+        cursor="hand2",
+        padx=12,
+        pady=10,
+        state="disabled",
+    )
+    state["btn_analyze"].pack(pady=(10, 0))
 
 
 def build_metric_card(parent, title):
@@ -674,6 +715,8 @@ def build_filters(parent):
         ("Zombie (0)", "zombie"),
         ("Missing (0)", "missing"),
         ("Unused (0)", "unused"),
+        ("Outdated (0)", "outdated"),
+        ("Charts (0)", "charts"),
     ]
 
     for text, key in definitions:
@@ -727,6 +770,7 @@ def build_table_section(parent):
 
     table_frame = tk.Frame(card, bg=BG)
     table_frame.pack(fill="both", expand=True)
+    state["table_container"] = table_frame
     tk.Frame(table_frame, bg="#243A69", height=1).pack(fill="x", side="top")
 
     inner = tk.Frame(table_frame, bg=BG)
@@ -784,6 +828,49 @@ def build_interface():
     build_upload_card(body)
     build_metrics_row(body)
     build_table_section(body)
+
+
+def update_chart():
+    counters = calculate_counters(state["result"])
+
+    categories = ["Declared", "Ghost", "Zombie", "Missing", "Unused"]
+    values = [
+        counters["declared"],
+        counters["ghost"],
+        counters["zombie"],
+        counters["missing"],
+        counters["unused"],
+    ]
+    colors = ["#4D59B1", "#57A7FF", "#CE73D7", "#FF6B6B", "#FFA64D"]
+
+    if state["chart_canvas"] is not None:
+        state["chart_canvas"].get_tk_widget().destroy()
+
+    fig = Figure(figsize=(6, 3), dpi=100)
+    fig.patch.set_facecolor(BG)
+
+    ax = fig.add_subplot(111)
+    ax.set_facecolor(BG)
+
+    ax.barh(categories, values, color=colors, height=0.6)
+
+    for i, v in enumerate(values):
+        ax.text(v + 0.3, i, str(v), va="center", color=T_MAIN, fontsize=10)
+
+    ax.tick_params(colors=T_MID, labelsize=9)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["bottom"].set_color(BORDER)
+    ax.spines["left"].set_color(BORDER)
+    ax.xaxis.set_visible(False)
+
+    fig.tight_layout(pad=1.0)
+
+    canvas = FigureCanvasTkAgg(fig, master=state["chart_frame"])
+    canvas.draw()
+    canvas.get_tk_widget().pack(fill="both", expand=True)
+
+    state["chart_canvas"] = canvas
 
 
 def start_gui():

@@ -42,7 +42,6 @@ def test_empty_input_returns_empty_list():
     assert result == []
 
 
-
 def test_up_to_date_package_is_not_flagged():
     with patch(MOCK_TARGET, return_value="2.31.0"):
         result = analyze([{"name": "requests", "version": "2.31.0"}])
