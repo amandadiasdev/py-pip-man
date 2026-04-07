@@ -15,8 +15,8 @@ Detection logic (in order):
     2. For each alias, if the alias itself is used, mark its backing module as
        resolved (e.g. "import pandas as pd" — if "pd" is used, "pandas" is resolved).
     3. For each binding, if any local name bound to a module is used, mark that
-       module as resolved (e.g. "from os import path" — if "path" is used, "os"
-       is resolved).
+       module as resolved (e.g. "from requests import get" — if "get" is used,
+       "requests" is resolved).
     4. Any module in observations["modules"] that is not in resolved_usage is a zombie.
     5. For alias bindings: if the alias itself is unused, the backing module is a zombie.
     6. For imported_item bindings: if the local name is unused, the local name is a zombie.
@@ -39,6 +39,7 @@ Test coverage:
 
 from py_pip_man.core.analyzers.import_analyzers.zombie_analyzer import analyze
 
+
 def _base_observations(**overrides):
     obs = {
         "modules": set(),
@@ -54,6 +55,7 @@ def _base_observations(**overrides):
     obs.update(overrides)
     return obs
 
+
 def test_no_imports_returns_empty():
     obs = _base_observations()
     result = analyze(obs)
@@ -64,8 +66,8 @@ def test_no_imports_returns_empty():
 
 def test_used_module_is_not_zombie():
     obs = _base_observations(
-        modules={"os"},
-        usages={"os"},
+        modules={"requests"},
+        usages={"requests"},
     )
     result = analyze(obs)
 
@@ -73,13 +75,11 @@ def test_used_module_is_not_zombie():
 
 
 def test_unused_module_is_zombie():
-    """A module that is imported but never referenced in usages is a zombie."""
-    obs = _base_observations(modules={"os"})
+    obs = _base_observations(modules={"requests"})
     result = analyze(obs)
 
     assert len(result["items"]) == 1
-    assert result["items"][0]["name"] == "os"
-
+    assert result["items"][0]["name"] == "requests"
 
 
 def test_used_alias_resolves_backing_module():
@@ -108,10 +108,10 @@ def test_unused_alias_flags_backing_module_as_zombie():
 
 def test_used_imported_item_is_not_zombie():
     obs = _base_observations(
-        modules={"os"},
-        bindings={"path": ("os", "imported_item")},
-        imported_items={"path"},
-        usages={"path"},
+        modules={"requests"},
+        bindings={"get": ("requests", "imported_item")},
+        imported_items={"get"},
+        usages={"get"},
     )
     result = analyze(obs)
 
@@ -120,51 +120,50 @@ def test_used_imported_item_is_not_zombie():
 
 def test_unused_imported_item_is_zombie():
     obs = _base_observations(
-        modules={"os"},
-        bindings={"path": ("os", "imported_item")},
-        imported_items={"path"},
+        modules={"requests"},
+        bindings={"get": ("requests", "imported_item")},
+        imported_items={"get"},
     )
     result = analyze(obs)
 
     names = {item["name"] for item in result["items"]}
-    assert "path" in names
+    assert "get" in names
 
 
 def test_module_resolved_via_used_binding():
     obs = _base_observations(
-        modules={"os"},
+        modules={"requests"},
         bindings={
-            "path": ("os", "imported_item"),
-            "getcwd": ("os", "imported_item"),
+            "get": ("requests", "imported_item"),
+            "post": ("requests", "imported_item"),
         },
-        imported_items={"path", "getcwd"},
-        usages={"path"},
+        imported_items={"get", "post"},
+        usages={"get"},
     )
     result = analyze(obs)
 
     names = {item["name"] for item in result["items"]}
-    assert "os" not in names
-    assert "getcwd" in names
+    assert "requests" not in names
+    assert "post" in names
 
 
 def test_multiple_unused_modules_all_flagged():
-    obs = _base_observations(modules={"os", "sys", "json"})
+    obs = _base_observations(modules={"requests", "flask", "numpy"})
     result = analyze(obs)
 
     names = {item["name"] for item in result["items"]}
-    assert names == {"os", "sys", "json"}
+    assert names == {"requests", "flask", "numpy"}
 
 
 def test_mixed_used_and_unused_modules():
     obs = _base_observations(
-        modules={"os", "sys"},
-        usages={"os"},
+        modules={"requests", "flask"},
+        usages={"requests"},
     )
     result = analyze(obs)
 
     names = {item["name"] for item in result["items"]}
-    assert names == {"sys"}
-
+    assert names == {"flask"}
 
 
 def test_zombie_carries_metadata_from_symbols():
@@ -224,7 +223,7 @@ def test_zombie_without_symbol_has_none_metadata():
 
 
 def test_items_are_sorted_alphabetically():
-    obs = _base_observations(modules={"sys", "os", "json"})
+    obs = _base_observations(modules={"numpy", "flask", "requests"})
     result = analyze(obs)
 
     names = [item["name"] for item in result["items"]]

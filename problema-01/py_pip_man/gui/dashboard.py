@@ -214,6 +214,8 @@ def update_filter_labels():
         "zombie": f"Zombie ({counters['zombie']})",
         "missing": f"Missing ({counters['missing']})",
         "unused": f"Unused ({counters['unused']})",
+        "outdated": "Outdated",
+        "charts": "Charts",
     }
 
     for key, button in state["filter_buttons"].items():
@@ -620,7 +622,7 @@ def build_upload_card(parent):
         padx=12,
         pady=10,
     ).pack(side="left", padx=8)
-    
+
     state["btn_analyze"] = tk.Button(
         card,
         text="▶ Analyze",

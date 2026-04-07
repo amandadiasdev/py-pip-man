@@ -25,19 +25,14 @@ def _empty_observations() -> Dict[str, Any]:
 
 
 def _extract_version(value: Any) -> str:
-    """
-    Handles different TOML dependency formats:
-    - "requests" = "^2.31"
-    - requests = { version = "^2.31", extras = ["security"] }
-    - requests = "*"
-    """
+    raw = ""
+
     if isinstance(value, str):
-        return value
+        raw = value
+    elif isinstance(value, dict):
+        raw = value.get("version", "")
 
-    if isinstance(value, dict):
-        return value.get("version", "")
-
-    return ""
+    return raw.lstrip("><=~!^").strip()
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:

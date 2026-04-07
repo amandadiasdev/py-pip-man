@@ -7,7 +7,7 @@ single filename.
 """
 
 from typing import Any, Dict, Set
-
+import sys as stdlib_sys
 
 def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
     resolved_usage: Set[str] = set(observations["usages"])
@@ -38,6 +38,10 @@ def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
             if local_name not in observations["usages"]:
                 zombie.add(local_name)
 
+    stdlib = set(stdlib_sys.builtin_module_names) | getattr(
+        stdlib_sys, "stdlib_module_names", set()
+    )
+    zombie = {m for m in zombie if m not in stdlib}
     symbols = observations.get("symbols", {})
 
     items = []
@@ -50,14 +54,16 @@ def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
                     meta = sym
                     break
 
-        items.append({
-            "name": name,
-            "file": meta.get("file"),
-            "line": meta.get("line"),
-            "version": meta.get("version"),
-            "module": meta.get("module"),
-            "kind": meta.get("kind", "import"),
-        })
+        items.append(
+            {
+                "name": name,
+                "file": meta.get("file"),
+                "line": meta.get("line"),
+                "version": meta.get("version"),
+                "module": meta.get("module"),
+                "kind": meta.get("kind", "import"),
+            }
+        )
 
     return {
         "type": "zombie_dependencies",
