@@ -12,6 +12,7 @@ from typing import Dict, List
 
 from py_pip_man.core.api_wrapper import get_latest_version
 
+
 def analyze(dependencies: List[Dict]) -> List[Dict]:
     """
     Identifies outdated dependencies by comparing the installed versions with the latest versions available on PyPI.
@@ -44,12 +45,26 @@ def analyze(dependencies: List[Dict]) -> List[Dict]:
     for dependency in dependencies:
         dependency_name = dependency.get("name")
         current_version = dependency.get("version")
-        
+
         latest = get_latest_version(dependency_name)
 
         if latest and latest != current_version:
             outdated.append(
-                {"name": dependency_name, "installed_version": current_version, "latest_version": latest}
+                {
+                    "name": dependency_name,
+                    "installed_version": current_version,
+                    "latest_version": latest,
+                    "status": "outdated",
+                }
+            )
+        elif latest:
+            outdated.append(
+                {
+                    "name": dependency_name,
+                    "installed_version": current_version,
+                    "latest_version": latest,
+                    "status": "up_to_date",
+                }
             )
 
     return outdated
