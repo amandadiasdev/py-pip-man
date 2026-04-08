@@ -19,6 +19,7 @@ dependencies = [
     "pytoml",
     "packaging",
     "matplotlib>=3.10.8",
+    "reportlab>=4.4.10",
 ]
 
 [project.scripts]
@@ -27,3 +28,9 @@ py_pip_man = "py_pip_man.cli.base:cli"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-mock>=3.15.1",
+]

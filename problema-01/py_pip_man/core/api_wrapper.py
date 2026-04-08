@@ -1,34 +1,46 @@
-import requests
+"""
+PyPI REST API wrapper.
 
-# Base URL for the PyPI JSON API
+Fetches package information from the official Python package repository (pypi.org).
+Makes requests to the public PyPI API and returns the data as plain Python
+dictionaries, with no external dependencies beyond 'requests'.
+"""
+
+import requests
+from typing import Dict
+
 PYPI_BASE_URL = "https://pypi.org/pypi"
 TIMEOUT = 10
 
-# Mapping to locate specific data within the PyPI JSON structure
-PYPI_ATTRIBUTE_MAP = {
-    "name":            "info.name",
-    "last_version":    "info.version",
-    "summary":         "info.summary",
-    "author":          "info.author",
-    "author_email":    "info.author_email",
-    "license":         "info.license",
-    "home_page":       "info.home_page",
+PYPI_ATTRIBUTE_MAP: Dict[str, str] = {
+    "name": "info.name",
+    "last_version": "info.version",
+    "summary": "info.summary",
+    "author": "info.author",
+    "author_email": "info.author_email",
+    "license": "info.license",
+    "home_page": "info.home_page",
     "requires_python": "info.requires_python",
-    "dependencies":    "info.requires_dist",
-    "keywords":        "info.keywords",
+    "dependencies": "info.requires_dist",
+    "keywords": "info.keywords",
 }
+
 
 def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
     """
-    Performs an HTTP request to the PyPI API with detailed error handling.
+    Sends an HTTP request to the given URL and returns the response as a dictionary.
+
+    Accepts GET (fetch data) and POST (send data) methods.
+    Returns an empty dictionary if the request fails for any reason:
+    server error, package not found, no connection, or request timeout.
 
     Args:
-        url:    The full URL for the API endpoint.
-        method: The HTTP method to use (default is "GET").
-        body:   The request body for POST methods (default is None).
+        url:    Full address to send the request to.
+        method: HTTP method to use. Default: "GET".
+        body:   Content to send in the request body (POST only).
 
     Returns:
-        A dictionary containing the JSON response, or {} if the request fails.
+        Dictionary with the data returned by the API, or {} on failure.
     """
     try:
         if method == "GET":
@@ -36,108 +48,86 @@ def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
         elif method == "POST":
             response = requests.post(url, data=body, timeout=TIMEOUT)
         else:
-            return {}
+            raise ValueError(f"Unsupported HTTP method: '{method}'")
 
         response.raise_for_status()
         return response.json()
 
-    except requests.exceptions.HTTPError as e:
-        print(f"[API ERROR] HTTP failure accessing {url}: {e}")
-    except requests.exceptions.ConnectionError:
-        print(f"[API ERROR] Connection error. Please check your internet access.")
-    except requests.exceptions.Timeout:
-        print(f"[API ERROR] The request timed out for {url}.")
-    except Exception as e:
-        print(f"[API ERROR] An unexpected error occurred: {e}")
-    
-    return {}
+    except (requests.HTTPError, requests.ConnectionError, requests.Timeout):
+        return {}
+
 
 def get_info(package_name: str, version: str | None = None) -> dict:
     """
-    Fetches comprehensive package data and injects reporting metrics.
+    Fetches all available information for a package from PyPI.
 
-    In addition to standard PyPI data, this function attaches 'pkg_size' 
-    and 'pkg_upload_date' for the specified or latest version.
+    When no version is provided, returns data for the latest release.
 
     Args:
-        package_name: Name of the package (e.g., "pandas").
-        version:      Specific version to retrieve. If None, fetches the latest.
+        package_name: Package name. Example: "requests", "flask".
+        version:      Specific version to fetch. Example: "2.28.0".
+                      If not provided, fetches the latest version.
 
     Returns:
-        Dictionary with package data and custom metrics, or {} on failure.
+        Dictionary with the package data, or {} if the package is not found.
     """
-    url = f"{PYPI_BASE_URL}/{package_name}/{version}/json" if version else f"{PYPI_BASE_URL}/{package_name}/json"
+    url = (
+        f"{PYPI_BASE_URL}/{package_name}/{version}/json"
+        if version
+        else f"{PYPI_BASE_URL}/{package_name}/json"
+    )
 
     data = make_api_request(url)
     if not data:
         return {}
-
-    # Determine which version's metrics should be extracted
-    target_version = version if version else data.get("info", {}).get("version")
-    
-    # Extract file size and release date for the dependency report
-    releases = data.get("releases", {})
-    files = releases.get(target_version, [])
-    
-    if files:
-        data["pkg_size"] = files[0].get("size", 0)
-        data["pkg_upload_date"] = files[0].get("upload_time_iso_8601", "")
-    else:
-        data["pkg_size"] = 0
-        data["pkg_upload_date"] = ""
-
-    # Attach a simple list of all available version strings
-    data["versions"] = list(releases.keys())
-    
     return data
+
 
 def get_latest_version(package_name: str) -> str:
     """
-    Retrieves the most recent version string for a given package.
+    Returns the latest version available for a package on PyPI.
+
+    Useful for comparing against the installed version to check for updates.
 
     Args:
-        package_name: Name of the package.
+        package_name: Package name. Example: "requests", "flask".
 
     Returns:
-        The latest version number (e.g., "1.2.3") or "" if not found.
+        String with the latest version number. Example: "2.31.0".
+        Returns "" if the package is not found or the request fails.
     """
     data = get_info(package_name)
+    if not data:
+        return ""
     return get_attribute(data, "last_version")
 
-def list_versions(package_name: str) -> list:
-    """
-    Lists all available version numbers for a package.
-
-    Args:
-        package_name: Name of the package.
-
-    Returns:
-        A list of version strings. Returns [] if the package is not found.
-    """
-    data = get_info(package_name)
-    return data.get("versions", []) if data else []
 
 def get_attribute(data: dict, attribute: str) -> str:
     """
-    Extracts a specific attribute from the package data using a predefined map.
+    Extracts a specific field from a package data dictionary.
+
+    Uses PYPI_ATTRIBUTE_MAP to translate friendly names (such as "name" or
+    "last_version") into the real paths inside the PyPI data structure.
 
     Args:
-        data:      The package data dictionary.
-        attribute: The friendly name of the attribute (e.g., "license").
+        data:      Dictionary returned by get_info().
+        attribute: Name of the desired field. Must be a key in PYPI_ATTRIBUTE_MAP.
 
     Returns:
-        The attribute value as a string, or "" if the path does not exist.
+        Field value as a string. Returns "" if the field is missing from the data.
+
+    Raises:
+        KeyError: If the attribute name does not exist in PYPI_ATTRIBUTE_MAP.
     """
     path = PYPI_ATTRIBUTE_MAP.get(attribute)
-    if not path:
-        return ""
+    if path is None:
+        available = ", ".join(PYPI_ATTRIBUTE_MAP.keys())
+        raise KeyError(f"Attribute '{attribute}' not found. Available: {available}")
 
     try:
-        current = data
+        result = data
         for key in path.split("."):
-            # Safe navigation using .get() to prevent crashes on missing keys
-            current = current.get(key, {})
-        
-        return str(current) if current != {} else ""
-    except Exception:
+            result = result[key]
+        return str(result) if result is not None else ""
+    except (KeyError, TypeError):
         return ""

@@ -270,7 +270,19 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
     req_modules: Set[str] = set()
     declared_symbols: Dict[str, Any] = {}
 
-    for f in req_files:
+    PRIORITY = {
+        "pyproject.toml": 0,
+        "requirements.txt": 1,
+        "poetry.lock": 2,
+        "uv.lock": 3,
+    }
+
+    sorted_req_files = sorted(
+        req_files,
+        key=lambda f: PRIORITY.get(os.path.basename(f), 0),
+    )
+
+    for f in sorted_req_files:
         obs = req_extract_tokens(f)
         req_modules.update(obs["modules"])
         declared_symbols.update(obs.get("symbols", {}))

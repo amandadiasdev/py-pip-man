@@ -98,7 +98,16 @@ def _format_item(item: Any) -> str:
     meta_lines = []
     for key in item:
 
-        if key in {"name", "file", "line", "version", "module", "kind"}:
+        if key in {
+            "name",
+            "file",
+            "line",
+            "version",
+            "module",
+            "kind",
+            "installed_version",
+            "latest_version",
+        }:
             continue
 
         if not key.startswith("_"):
@@ -109,6 +118,15 @@ def _format_item(item: Any) -> str:
     line = item.get("line")
 
     main = cyan(str(name))
+
+    installed = item.get("installed_version")
+    latest = item.get("latest_version")
+    if installed and latest:
+        if installed != latest:
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
+        else:
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
+        return f"{main}\n{status_line}"
 
     if file:
         location = f"{file}"
@@ -134,7 +152,7 @@ def format_result(result: Mapping[str, Any]) -> str:
         ("❌  Missing Dependencies", result.get("missing_dependencies")),
         ("🗑️   Unused Dependencies", result.get("unused_dependencies")),
         ("📦  Declared Dependencies", result.get("declared_dependencies")),
-        ("🕰️  Outdated Dependencies", result.get("outdated_dependencies")),
+        ("🕰️  Status Dependencies", result.get("outdated_dependencies")),
     ]
 
     output: list[str] = []
