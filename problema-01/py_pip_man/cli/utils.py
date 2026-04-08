@@ -119,12 +119,13 @@ def _format_item(item: Any) -> str:
 
     main = cyan(str(name))
 
-    # Format for outdated dependencies
     installed = item.get("installed_version")
     latest = item.get("latest_version")
     if installed and latest:
         if installed != latest:
             status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
+        else:
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
         return f"{main}\n{status_line}"
 
     if file:
@@ -151,7 +152,7 @@ def format_result(result: Mapping[str, Any]) -> str:
         ("❌  Missing Dependencies", result.get("missing_dependencies")),
         ("🗑️   Unused Dependencies", result.get("unused_dependencies")),
         ("📦  Declared Dependencies", result.get("declared_dependencies")),
-        ("🕰️  Outdated Dependencies", result.get("outdated_dependencies")),
+        ("🕰️  Status Dependencies", result.get("outdated_dependencies")),
     ]
 
     output: list[str] = []
