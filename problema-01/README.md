@@ -1,25 +1,481 @@
 # PyPipMan
 
-# Overview
+> A Python dependency analysis tool that detects ghost dependencies, zombie dependencies, and outdated packages in your projects.
 
-**TODO**
+---
 
-## Core
+## Table of Contents
 
-**TODO**
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+  - [Entry Points](#entry-points)
+  - [CLI Layer](#cli-layer)
+  - [Core — Analyzers](#core--analyzers)
+  - [Core — Parsers](#core--parsers)
+  - [Core — API Wrapper](#core--api-wrapper)
+  - [Core — Output](#core--output)
+  - [GUI](#gui)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Running the tool](#running-the-tool)
+- [Usage](#usage)
+  - [Graphical Interface (GUI)](#graphical-interface-gui)
+  - [Command Line Interface (CLI)](#command-line-interface-cli)
+  - [Interactive Menu (TUI)](#interactive-menu-tui)
+- [Supported File Formats](#supported-file-formats)
+- [Output Formats](#output-formats)
+- [Project Structure](#project-structure)
+- [Collaborators](#collaborators)
 
-## Parsers
+---
 
-**TODO**
+## Overview
 
-# Getting started
+Python projects accumulate dependencies over time. Libraries go stale, get abandoned, or stop being used — but they stay in your config files. PyPipMan analyzes your project and tells you exactly what's happening with your dependencies.
 
-**TODO**
+Given a Python project directory (or a single dependency/source file), PyPipMan:
 
-# Collaborators
+1. Parses dependency configuration files (`pyproject.toml`, `requirements.txt`, `uv.lock`, `poetry.lock`).
+2. Parses all `.py` source files using Python's AST (Abstract Syntax Tree).
+3. Crosses declared dependencies against actual imports found in the code.
+4. Queries the [PyPI REST API](https://pypi.org/pypi/{package}/json) to check for newer versions.
+5. Reports everything in a graphical dashboard, terminal output, or exported files.
 
-* Diogo Mainart Monteiro
-* Amanda Dias de Souza
-* Rafaela Pacheco Nunes
-* Roger Morais Barros
-* Vitória
+---
+
+## Features
+
+| Feature | Description |
+|---|---|
+| 👻 Ghost dependencies | Imports used in code but **not declared** as dependencies |
+| 🧟 Zombie dependencies | Dependencies declared or imported but **never actually used** |
+| 📦 Declared dependencies | Full list of dependencies found in config files |
+| ❌ Missing dependencies | Modules imported but absent from any config file |
+| 🗑️ Unused dependencies | Declared packages not referenced anywhere in the source code |
+| 🕰️ Outdated dependencies | Packages with a newer version available on PyPI |
+| 🖥️ GUI Dashboard | Interactive Tkinter dashboard with charts and filters |
+| 📄 PDF Report | Full PDF report with summary and dependency table |
+| 📊 CSV Export | Flat CSV export for tracking dependencies over time |
+| 🔗 Dependency Graph | NetworkX graph of file → module relationships |
+
+---
+
+## Architecture
+
+PyPipMan is organized in layers. Each layer has a single responsibility and communicates with adjacent layers through well-defined interfaces.
+
+```
+Entry Point (__main__.py)
+       │
+       ▼
+   CLI Layer (cli/)
+       │
+       ▼
+  Coordinator (core/analyzers/coordinator.py)
+       │
+  ┌────┴────┐
+  ▼         ▼
+Parsers   Analyzers
+(core/parsers/)  (core/analyzers/)
+       │
+       ▼
+  API Wrapper (core/api_wrapper.py)
+       │
+       ▼
+  Output (core/output/ + gui/)
+```
+
+### Entry Points
+
+| File | Description |
+|---|---|
+| `__main__.py` | Enables `python -m py_pip_man` execution |
+| `__init__.py` | Package metadata (`__version__`, `__author__`) |
+
+### CLI Layer
+
+Located in `cli/`.
+
+| File | Description |
+|---|---|
+| `base.py` | Click command group. Defines `analyze`, `check`, `graph`, `menu`, and `gui` commands |
+| `tui.py` | Terminal User Interface built with `rich` and `prompt_toolkit`. Interactive arrow-key navigation |
+| `utils.py` | Formatting helpers: colored output, graph plotting with `matplotlib`, result rendering |
+
+**Commands available:**
+
+```
+py_pip_man analyze <path>     # Analyze a single .py or dependency file
+py_pip_man check   <path>     # Full project analysis (directory)
+py_pip_man graph   <path>     # Build and display the dependency graph
+py_pip_man menu               # Launch the interactive TUI menu
+py_pip_man gui                # Launch the graphical dashboard
+```
+
+### Core — Analyzers
+
+Located in `core/analyzers/`.
+
+The **coordinator** (`coordinator.py`) is the central orchestrator. It calls parsers, merges observations, runs all analyzers, and assembles the final result dictionary.
+
+Analyzers are split into three sub-packages:
+
+| Sub-package | Analyzer | Description |
+|---|---|---|
+| `import_analyzers/` | `ghost_analyzer.py` | Detects names used in code with no backing import |
+| `import_analyzers/` | `zombie_analyzer.py` | Detects imports that are declared but never referenced |
+| `usage_analyzers/` | `ghost_analyzer.py` | Same ghost logic, scoped to a specific file context |
+| `usage_analyzers/` | `zombie_analyzer.py` | Same zombie logic, applied to merged project-wide observations |
+| `package_analyzers/` | `outdated_analyzer.py` | Queries PyPI and compares declared vs. latest versions |
+
+**Ghost dependency** — a name used in the code that has no import statement behind it. Example: calling `requests.get(...)` without `import requests`.
+
+**Zombie dependency** — an import that exists in the source but is never called or referenced anywhere. Example: `import os` at the top of a file where `os` is never used.
+
+### Core — Parsers
+
+Located in `core/parsers/`.
+
+Split into two sub-packages:
+
+**`source_code/`** — Parses `.py` files using Python's built-in `ast` module.
+
+| File | Description |
+|---|---|
+| `py_parser.py` | Entry point. Opens a `.py` file, builds the AST, walks it, and returns an observations dict |
+| `program_structure.py` | Converts the AST into a NetworkX `DiGraph` for topological traversal |
+| `handlers.py` | AST node handlers (one per node type). Uses a `DISPATCH` table to map node types to handler functions |
+| `utils.py` | Token validation, graph node helpers, AST argument and target collectors |
+
+The **observations dict** returned by the source parser contains:
+
+```python
+{
+    "modules":        set,   # top-level module names from import statements
+    "bindings":       dict,  # local_name -> (module, kind)
+    "symbols":        dict,  # name -> metadata (file, line, version, ...)
+    "imported_items": set,   # names imported via `from X import Y`
+    "aliases":        dict,  # alias -> original module
+    "locals":         set,   # locally assigned variable names
+    "functions":      set,   # function names defined in the file
+    "classes":        set,   # class names defined in the file
+    "usages":         set,   # all Name nodes loaded (used) in the file
+}
+```
+
+**`dependencies/`** — Parses dependency configuration files.
+
+| File | Description |
+|---|---|
+| `factory.py` | Dispatch table mapping filenames to parsers. Adding a new format only requires adding one entry here |
+| `requirements_parser.py` | Parses `requirements.txt` line by line using regex |
+| `toml_parser.py` | Parses `pyproject.toml` (PEP 621 and Poetry styles) using `pytoml` |
+| `lock_parser.py` | Parses `uv.lock` and `poetry.lock` files (TOML `[[package]]` blocks) |
+
+All dependency parsers return the same observations dict structure, populating `modules` and `symbols` with the package names and versions found.
+
+### Core — API Wrapper
+
+Located in `core/api_wrapper.py`.
+
+Thin wrapper around the [PyPI REST API](https://pypi.org/pypi/{package}/json).
+
+| Function | Description |
+|---|---|
+| `make_api_request(url)` | Sends HTTP GET/POST and returns JSON as dict. Returns `{}` on any failure |
+| `get_info(package_name, version?)` | Fetches full package info from PyPI |
+| `get_latest_version(package_name)` | Returns the latest version string for a package |
+| `get_attribute(data, attribute)` | Extracts a named field from a PyPI response using `PYPI_ATTRIBUTE_MAP` |
+
+No hard dependencies beyond `requests`. Returns empty results gracefully on network failures.
+
+### Core — Output
+
+Located in `core/output/output_manager.py`.
+
+| Function | Description |
+|---|---|
+| `save_json_report(results, filepath)` | Saves the full analysis result as JSON |
+| `save_csv_report(results, filepath)` | Flattens all sections into a single CSV |
+| `save_multiple_csv_reports(results, filepath)` | One CSV file per section (ghost, zombie, etc.) |
+| `export_results(results, filepath, format_type)` | Dispatcher: calls JSON or CSV saver based on `format_type` |
+
+### GUI
+
+Located in `gui/`.
+
+| File | Description |
+|---|---|
+| `dashboard.py` | Main Tkinter dashboard. Manages global UI state, metric cards, filter buttons, dependency table, and chart view |
+| `report_pdf.py` | ReportLab PDF generator. Produces a formatted report with header, summary counters, dependency table, and graph info |
+
+The dashboard uses a **centralized state dict** pattern. All UI components read from and write to `state`, which avoids passing widget references between functions.
+
+Key dashboard functions:
+
+| Function | Description |
+|---|---|
+| `start_gui()` | Initializes and runs the Tkinter main loop |
+| `run_analysis()` | Calls `analyze_file` or `analyze_project` and feeds results into the UI |
+| `process_analysis_result(...)` | Updates state, metrics, table rows, and labels after analysis |
+| `apply_filter(key)` | Switches between dependency categories (all, ghost, zombie, etc.) |
+| `export_csv()` | Opens a save dialog and writes the current rows to CSV |
+| `export_report()` | Opens a save dialog and calls `generate_pdf_report` |
+| `update_chart()` | Renders a matplotlib horizontal bar chart inside the dashboard |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10 or higher
+- [`uv`](https://docs.astral.sh/uv/) (recommended) or `pip`
+
+### Installation
+
+**1. Clone the repository:**
+
+```bash
+git clone https://gitlab.unipampa.edu.br/<your-group>/py_pip_man.git
+cd py_pip_man
+```
+
+**2. Create a virtual environment and install dependencies:**
+
+Using `uv` (recommended):
+
+```bash
+uv sync
+```
+
+Using `pip`:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Linux/macOS
+.venv\Scripts\activate         # Windows
+
+pip install -e .
+```
+
+**3. Verify the installation:**
+
+```bash
+python -m py_pip_man --version
+```
+
+You should see `py_pip_man, version 0.1.0`.
+
+---
+
+## Usage
+
+### Graphical Interface (GUI)
+
+Launch the full graphical dashboard:
+
+```bash
+python -m py_pip_man gui
+```
+
+**Steps inside the GUI:**
+
+1. Click **Analyze File** to select a single `.py`, `requirements.txt`, or `pyproject.toml` file.  
+   Or click **Analyze Project** to select a project directory.
+2. Click **▶ Analyze** to run the analysis.
+3. Use the filter buttons (**All**, **Ghost**, **Zombie**, **Missing**, **Unused**, **Outdated**, **Charts**) to explore results.
+4. Click **Export CSV** to save the dependency list as a CSV file.
+5. Click **Export Report** to save a PDF report with full details.
+
+### Command Line Interface (CLI)
+
+**Analyze a single file:**
+
+```bash
+# Analyze a Python file
+python -m py_pip_man analyze path/to/script.py
+
+# Analyze a requirements file
+python -m py_pip_man analyze path/to/requirements.txt
+
+# Save output as JSON
+python -m py_pip_man analyze path/to/script.py --output result.json
+
+# Save output as CSV
+python -m py_pip_man analyze path/to/script.py --output result.csv
+
+# Show the dependency graph in a matplotlib window
+python -m py_pip_man analyze path/to/script.py --graph
+```
+
+**Analyze a full project directory:**
+
+```bash
+# Full project analysis
+python -m py_pip_man check path/to/my_project/
+
+# Save results
+python -m py_pip_man check path/to/my_project/ --output report.json
+
+# Show graph summary
+python -m py_pip_man check path/to/my_project/ --graph
+```
+
+The `check` command exits with code `1` if ghost, zombie, or missing dependencies are found. This makes it suitable for use in CI/CD pipelines.
+
+**Build and inspect the dependency graph:**
+
+```bash
+# Summary only
+python -m py_pip_man graph path/to/my_project/
+
+# Show all nodes
+python -m py_pip_man graph path/to/my_project/ --nodes
+
+# Show all edges
+python -m py_pip_man graph path/to/my_project/ --edges
+
+# Open matplotlib visualization
+python -m py_pip_man graph path/to/my_project/ --graph
+```
+
+**Example output of `check`:**
+
+```
+Checking project: /home/user/my_project
+
+──────────────────────────────
+  👻  Ghost Dependencies
+──────────────────────────────
+  (none)
+
+──────────────────────────────
+  🧟  Zombie Dependencies
+──────────────────────────────
+  • numpy
+    at: src/utils.py:3
+
+──────────────────────────────
+  📦  Declared Dependencies
+──────────────────────────────
+  • requests
+  • numpy
+  • pandas
+
+──────────────────────────────
+  🕰️  Status Dependencies
+──────────────────────────────
+  • requests
+    Installed: 2.28.0 | Latest: 2.32.3 -> Status: ❌ outdated
+  • numpy
+    Installed: 1.24.0 | Latest: 1.24.0 -> Status: ✅ up to date
+```
+
+### Interactive Menu (TUI)
+
+Launch the arrow-key-navigable terminal menu:
+
+```bash
+python -m py_pip_man menu
+```
+
+Navigate with **↑ ↓**, confirm with **Enter**, and go back with **Escape**.
+
+Options available:
+
+- **Import directory** — analyze a full project
+- **Import file** — analyze a single file
+- **Settings** — configure ignored directories and default output format
+- **Exit**
+
+---
+
+## Supported File Formats
+
+| File | Parser | Notes |
+|---|---|---|
+| `requirements.txt` | `requirements_parser.py` | Parses package names and version specifiers |
+| `pyproject.toml` | `toml_parser.py` | Supports PEP 621 (`[project]`) and Poetry (`[tool.poetry.dependencies]`) |
+| `uv.lock` | `lock_parser.py` | Skips editable (project-self) entries |
+| `poetry.lock` | `lock_parser.py` | Skips `dev` category packages |
+
+When analyzing a project directory, PyPipMan reads all supported files it finds. If multiple files are present, they are processed in priority order: `pyproject.toml` → `requirements.txt` → `poetry.lock` → `uv.lock`.
+
+---
+
+## Output Formats
+
+| Format | Flag / Function | Description |
+|---|---|---|
+| Terminal | Default | Colored, sectioned output in the terminal |
+| JSON | `--output result.json` | Full structured result as JSON |
+| CSV | `--output result.csv` | Flat table with `type`, `name`, and metadata columns |
+| PDF | GUI → Export Report | Formatted PDF report with logo, summary, and table |
+
+---
+
+## Project Structure
+
+```
+py_pip_man/
+├── __init__.py                         # Package metadata
+├── __main__.py                         # python -m py_pip_man entry point
+├── config.py                           # Global constants (ignored dirs, supported files)
+├── utils.py                            # ZIP extraction and project root helpers
+│
+├── cli/
+│   ├── base.py                         # Click command group and all CLI commands
+│   ├── tui.py                          # Interactive terminal menu
+│   └── utils.py                        # Output formatting and graph plotting helpers
+│
+├── core/
+│   ├── api_wrapper.py                  # PyPI REST API client
+│   │
+│   ├── analyzers/
+│   │   ├── coordinator.py              # Central orchestrator for all analysis
+│   │   ├── import_analyzers/
+│   │   │   ├── ghost_analyzer.py       # Ghost detection (import level)
+│   │   │   └── zombie_analyzer.py      # Zombie detection (import level)
+│   │   ├── usage_analyzers/
+│   │   │   ├── ghost_analyzer.py       # Ghost detection (usage/file level)
+│   │   │   └── zombie_analyzer.py      # Zombie detection (usage/file level)
+│   │   └── package_analyzers/
+│   │       └── outdated_analyzer.py    # PyPI version comparison
+│   │
+│   ├── output/
+│   │   └── output_manager.py           # JSON and CSV export
+│   │
+│   └── parsers/
+│       ├── dependencies/
+│       │   ├── factory.py              # Filename → parser dispatch table
+│       │   ├── requirements_parser.py  # requirements.txt parser
+│       │   ├── toml_parser.py          # pyproject.toml parser
+│       │   └── lock_parser.py          # uv.lock / poetry.lock parser
+│       └── source_code/
+│           ├── py_parser.py            # .py file AST parser
+│           ├── program_structure.py    # AST → NetworkX graph bridge
+│           ├── handlers.py             # AST node handlers and DISPATCH table
+│           └── utils.py               # Token validation and AST helpers
+│
+└── gui/
+    ├── dashboard.py                    # Tkinter graphical dashboard
+    ├── report_pdf.py                   # ReportLab PDF report generator
+    └── logo.png                        # Application logo
+```
+
+---
+
+## Collaborators
+
+- Diogo Mainart Monteiro
+- Amanda Dias de Souza
+- Rafaela Pacheco Nunes
+- Roger Morais Barros
+- Vitória Pereira Garcia
+
+---
+
+*PyPipMan — Developed as part of the RP-III course (AL0337) at Universidade Federal do Pampa (Unipampa), 2026/1.*
