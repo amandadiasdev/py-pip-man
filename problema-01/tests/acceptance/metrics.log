@@ -1,0 +1,12 @@
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|3.759|0.06
+check /tmp/pytest-of-amanda/pytest-8/test_developer_can_ignore_conf0|1.154|0.06
+check /tmp/pytest-of-amanda/pytest-8/test_developer_can_identify_zo0|1.587|0.06
+check /tmp/pytest-of-amanda/pytest-8/test_developer_can_identify_gh0|1.411|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|1.947|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject --output /tmp/pytest-of-amanda/pytest-8/test_developer_can_export_repo0/report.csv|2.113|0.06
+analyze /tmp/pytest-of-amanda/pytest-8/test_analyze_command_on_single0/script.py|0.99|0.06
+analyze /tmp/pytest-of-amanda/pytest-8/test_analyze_command_on_single1/requirements.txt|1.304|0.06
+analyze /tmp/pytest-of-amanda/pytest-9/test_analyze_command_on_single0/script.py|0.947|0.06
+analyze /tmp/pytest-of-amanda/pytest-9/test_analyze_command_on_single1/requirements.txt|1.403|0.06
+analyze /tmp/pytest-of-amanda/pytest-10/test_analyze_command_on_single0/script.py|0.959|0.06
+analyze /tmp/pytest-of-amanda/pytest-10/test_analyze_command_on_single1/requirements.txt|1.307|0.06
