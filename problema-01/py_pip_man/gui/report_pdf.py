@@ -203,7 +203,7 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
     pdf.setFont("Helvetica", 10)
 
     for row in rows:
-        name = str(row.get("nome", "-"))
+        name = str(row.get("name", "-"))
         status = str(row.get("status", "-")).upper()
 
         wrapped_name = wrap_text(name, 45)
@@ -240,12 +240,12 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
         pdf_path (str): Path where the PDF will be saved.
         logo_path (str): Path to the logo image.
         report_data (dict): Dictionary containing:
-            - tipo_analise (str)
-            - nome_analisado (str)
-            - caminho_analisado (str)
-            - contadores (dict)
-            - linhas (list)
-            - grafo (optional)
+            - analysis_type (str)
+            - analyzed_name (str)
+            - analyzed_path (str)
+            - counters (dict)
+            - rows (list)
+            - graph (optional)
 
     Returns:
         None
@@ -263,14 +263,14 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     pdf.setFont("Helvetica", 11)
     pdf.drawString(
-        18 * mm, y, f"Analysis type: {report_data.get('tipo_analise', '---')}"
+        18 * mm, y, f"Analysis type: {report_data.get('analysis_type', '---')}"
     )
     y -= 7 * mm
 
     pdf.drawString(
         18 * mm,
         y,
-        f"Project/File analyzed: {report_data.get('nome_analisado', '---')}",
+        f"Project/File analyzed: {report_data.get('analyzed_name', '---')}",
     )
     y -= 7 * mm
 
@@ -278,7 +278,7 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
         pdf,
         18 * mm,
         y,
-        f"Analyzed path: {report_data.get('caminho_analisado', '---')}",
+        f"Analyzed path: {report_data.get('analyzed_path', '---')}",
         max_length=85,
         line_spacing=6,
     )
@@ -291,10 +291,10 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     pdf.setFont("Helvetica", 11)
 
-    counters = report_data.get("contadores", {})
+    counters = report_data.get("counters", {})
 
     summary = [
-        f"Total dependencies: {counters.get('todos', 0)}",
+        f"Total dependencies: {counters.get('all', 0)}",
         f"Declared: {counters.get('declared', 0)}",
         f"Ghost: {counters.get('ghost', 0)}",
         f"Zombie: {counters.get('zombie', 0)}",
@@ -308,10 +308,10 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     y -= 6 * mm
 
-    rows = report_data.get("linhas", [])
+    rows = report_data.get("rows", [])
     y = draw_pdf_table(pdf, width, height, y, rows, logo_path)
 
-    graph = report_data.get("grafo")
+    graph = report_data.get("graph")
     if graph is not None:
         y -= 8 * mm
 
