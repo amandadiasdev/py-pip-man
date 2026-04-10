@@ -63,7 +63,7 @@ def draw_pdf_footer(pdf, width):
     - Top separator line
 
     Parameters:
-        pdf (canvas.Canvas): reportlab PDF object.
+        pdf (canvas.Canvas): PDF object.
         width (float): Page width.
     """
     generation_date = datetime.now().strftime("%Y-%m-%d at %H:%M:%S")
@@ -155,7 +155,9 @@ def start_new_table_page(pdf, width, height, logo_path):
 
     pdf.setFont("Helvetica-Bold", 10)
     pdf.drawString(18 * mm, y, "DEPENDENCY")
-    pdf.drawString(120 * mm, y, "STATUS")
+    pdf.drawString(90 * mm, y, "STATUS")
+    pdf.drawString(120 * mm, y, "SIZE (KB)")
+    pdf.drawString(150 * mm, y, "AGE (days)")
     y -= 4 * mm
 
     pdf.setLineWidth(0.4)
@@ -193,7 +195,9 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
 
     pdf.setFont("Helvetica-Bold", 10)
     pdf.drawString(18 * mm, y, "DEPENDENCY")
-    pdf.drawString(120 * mm, y, "STATUS")
+    pdf.drawString(90 * mm, y, "STATUS")
+    pdf.drawString(120 * mm, y, "SIZE (KB)")
+    pdf.drawString(150 * mm, y, "AGE (days)")
     y -= 4 * mm
 
     pdf.setLineWidth(0.4)
@@ -203,10 +207,12 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
     pdf.setFont("Helvetica", 10)
 
     for row in rows:
-        name = str(row.get("nome", "-"))
+        name = str(row.get("name", "-"))
         status = str(row.get("status", "-")).upper()
+        size_kb = float(row.get("size_kb", 0.0))
+        age_days = int(row.get("age_days", 0))
 
-        wrapped_name = wrap_text(name, 45)
+        wrapped_name = wrap_text(name, 35)
         line_count = max(len(wrapped_name), 1)
         row_height = line_count * 6 * mm
 
@@ -218,7 +224,9 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
             pdf.drawString(18 * mm, y_row, part)
             y_row -= 6 * mm
 
-        pdf.drawString(120 * mm, y, status)
+        pdf.drawString(90 * mm, y, status)
+        pdf.drawRightString(145 * mm, y, f"{size_kb:.2f}")
+        pdf.drawRightString(180 * mm, y, str(age_days))
         y -= row_height
 
     return y
@@ -240,12 +248,12 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
         pdf_path (str): Path where the PDF will be saved.
         logo_path (str): Path to the logo image.
         report_data (dict): Dictionary containing:
-            - tipo_analise (str)
-            - nome_analisado (str)
-            - caminho_analisado (str)
-            - contadores (dict)
-            - linhas (list)
-            - grafo (optional)
+            - analysis_type (str)
+            - analyzed_name (str)
+            - analyzed_path (str)
+            - counters (dict)
+            - rows (list)
+            - graph (optional)
 
     Returns:
         None
@@ -263,14 +271,14 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     pdf.setFont("Helvetica", 11)
     pdf.drawString(
-        18 * mm, y, f"Analysis type: {report_data.get('tipo_analise', '---')}"
+        18 * mm, y, f"Analysis type: {report_data.get('analysis_type', '---')}"
     )
     y -= 7 * mm
 
     pdf.drawString(
         18 * mm,
         y,
-        f"Project/File analyzed: {report_data.get('nome_analisado', '---')}",
+        f"Project/File analyzed: {report_data.get('analyzed_name', '---')}",
     )
     y -= 7 * mm
 
@@ -278,7 +286,7 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
         pdf,
         18 * mm,
         y,
-        f"Analyzed path: {report_data.get('caminho_analisado', '---')}",
+        f"Analyzed path: {report_data.get('analyzed_path', '---')}",
         max_length=85,
         line_spacing=6,
     )
@@ -291,10 +299,10 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     pdf.setFont("Helvetica", 11)
 
-    counters = report_data.get("contadores", {})
+    counters = report_data.get("counters", {})
 
     summary = [
-        f"Total dependencies: {counters.get('todos', 0)}",
+        f"Total dependencies: {counters.get('all', 0)}",
         f"Declared: {counters.get('declared', 0)}",
         f"Ghost: {counters.get('ghost', 0)}",
         f"Zombie: {counters.get('zombie', 0)}",
@@ -308,10 +316,10 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     y -= 6 * mm
 
-    rows = report_data.get("linhas", [])
+    rows = report_data.get("rows", [])
     y = draw_pdf_table(pdf, width, height, y, rows, logo_path)
 
-    graph = report_data.get("grafo")
+    graph = report_data.get("graph")
     if graph is not None:
         y -= 8 * mm
 

@@ -7,7 +7,8 @@ dictionaries, with no external dependencies beyond 'requests'.
 """
 
 import requests
-from typing import Dict
+from typing import Dict, Any
+from datetime import datetime
 
 PYPI_BASE_URL = "https://pypi.org/pypi"
 TIMEOUT = 10
@@ -53,7 +54,15 @@ def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
         response.raise_for_status()
         return response.json()
 
-    except (requests.HTTPError, requests.ConnectionError, requests.Timeout):
+    except requests.exceptions.HTTPError as e:
+        print(f"[API ERROR] HTTP failure accessing {url}: {e}")
+    except requests.exceptions.ConnectionError:
+        print(f"[API ERROR] Connection error. Please check your internet access.")
+    except requests.exceptions.Timeout:
+        print(f"[API ERROR] The request timed out for {url}.")
+    except Exception as e:
+        print(f"[API ERROR] An unexpected error occurred: {e}")
+
         return {}
 
 
@@ -131,3 +140,43 @@ def get_attribute(data: dict, attribute: str) -> str:
         return str(result) if result is not None else ""
     except (KeyError, TypeError):
         return ""
+
+def get_dependency_metrics(package_name: str, version: str | None = None) -> Dict[str, Any]:
+    """
+    Retrieves size and age metrics for a given package version from PyPI.
+
+    Returns:
+        {
+            "size_kb": float,
+            "age_days": int,
+            "upload_time": str | None
+        }
+    """
+    data = get_info(package_name, version)
+    if not data:
+        return {"size_kb": 0.0, "age_days": 0, "upload_time": None}
+
+    version = version or data.get("info", {}).get("version")
+    releases = data.get("releases", {}).get(version, [])
+
+    if not releases:
+        return {"size_kb": 0.0, "age_days": 0, "upload_time": None}
+
+    file_info = max(releases, key=lambda r: r.get("size", 0))
+    size_kb = round(file_info.get("size", 0) / 1024, 2)
+
+    upload_time_str = (
+        file_info.get("upload_time_iso_8601")
+        or file_info.get("upload_time")
+    )
+
+    age_days = 0
+    if upload_time_str:
+        dt = datetime.fromisoformat(upload_time_str.replace("Z", "+00:00"))
+        age_days = (datetime.now(dt.tzinfo) - dt).days
+
+    return {
+        "size_kb": size_kb,
+        "age_days": age_days,
+        "upload_time": upload_time_str,
+    }

@@ -32,6 +32,7 @@ from py_pip_man.core.analyzers.import_analyzers import zombie_analyzer as import
 from py_pip_man.core.analyzers.usage_analyzers import ghost_analyzer as usage_ghost
 from py_pip_man.core.analyzers.usage_analyzers import zombie_analyzer as usage_zombie
 from py_pip_man.core.analyzers.package_analyzers import outdated_analyzer
+from py_pip_man.core.api_wrapper import get_dependency_metrics
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -341,4 +342,18 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         },
     }
 
+    result = enrich_with_metrics(result)
     return global_graph, result
+
+def enrich_with_metrics(result: dict) -> dict:
+    """
+    Enriches dependency items with size and age metrics.
+    """
+    for category in result.values():
+        items = category.get("items", [])
+        for item in items:
+            name = item.get("name")
+            version = item.get("version")
+            metrics = get_dependency_metrics(name, version)
+            item.update(metrics)
+    return result
