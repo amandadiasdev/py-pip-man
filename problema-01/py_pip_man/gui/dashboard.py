@@ -1,4 +1,5 @@
 import tkinter as tk
+import platform
 
 from py_pip_man.gui.state import state
 from py_pip_man.gui.constants import BG
@@ -14,7 +15,12 @@ def start_gui():
     """
     state["root"] = tk.Tk()
     state["root"].title("pypipman")
-    state["root"].state("zoomed")
+
+    if platform.system() == "Linux":
+        state["root"].attributes("-zoomed", True)
+    else:
+        state["root"].state("zoomed")
+
     state["root"].geometry("1180x760")
     state["root"].minsize(980, 700)
     state["root"].configure(bg=BG)
