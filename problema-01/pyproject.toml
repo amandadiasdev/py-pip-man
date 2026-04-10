@@ -7,7 +7,7 @@ license = { text = "MIT" }
 authors = [
     { name = "py_pip_man" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "click",
     "networkx",
@@ -33,4 +33,5 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=9.0.2",
     "pytest-mock>=3.15.1",
+    "ruff>=0.15.10",
 ]
