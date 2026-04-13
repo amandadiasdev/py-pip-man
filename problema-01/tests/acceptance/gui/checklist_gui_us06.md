@@ -38,6 +38,3 @@ Check if the top metric cards display the exact expected values for the `FakePro
 2. Verify that the table disappears and is replaced by a horizontal bar chart.
 3. Verify that the chart bars accurately reflect the values from the metric cards.
 4. Click the **"All"** filter to return to the table view.
-
-## Notes
-* **Partial US Fulfillment:** The user story requests metrics for dependency "size" and "age". The current application backend and UI do not support or display these attributes.

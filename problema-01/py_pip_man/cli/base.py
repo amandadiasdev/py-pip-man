@@ -83,7 +83,7 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
 
     if output:
         filepath, format = output.split(".", 1) if "." in output else (output, "json")
-        export_results([result], filepath, format_type=format)
+        export_results(result, filepath, format_type=format)
 
     if show_graph:
         plot_graph(dependency_graph)
