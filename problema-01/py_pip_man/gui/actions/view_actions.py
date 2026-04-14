@@ -7,6 +7,7 @@ from py_pip_man.gui.constants import BG, TAB_ON, T_TITLE, T_MID
 from py_pip_man.gui.actions.chart_actions import update_chart
 from py_pip_man.gui.constants import BG, TAB_ON, T_TITLE, T_MID, DEPENDENCY_TYPES
 
+
 def update_metrics():
     """
     Updates the metric cards displayed in the GUI.
@@ -17,7 +18,6 @@ def update_metrics():
     counters = calculate_counters(state["result"])
 
     mapping = {
-        "all": "val_total",
         "declared": "val_declared",
         "ghost": "val_ghost",
         "zombie": "val_zombie",
@@ -27,6 +27,7 @@ def update_metrics():
 
     for key, state_key in mapping.items():
         state[state_key].config(text=str(counters[key]))
+
 
 def update_filter_labels():
     """

@@ -138,9 +138,7 @@ def _iter_project_files(root: str) -> Tuple[List[str], List[str]]:
 
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [
-            d
-            for d in dirnames
-            if d not in DEFAULT_IGNORED_DIRS and d not in ignore_patterns
+            d for d in dirnames if d not in DEFAULT_IGNORED_DIRS and d not in ignore_patterns
         ]
 
         for f in filenames:
@@ -164,9 +162,18 @@ def _is_stdlib(module: str) -> bool:
 
 
 def _is_local_module(module: str, root: str) -> bool:
+    if module == os.path.basename(root):
+        return True
+
     parts = module.split(".")
     path = os.path.join(root, *parts)
-    return os.path.isdir(path) or os.path.isfile(path + ".py")
+    if os.path.isdir(path) or os.path.isfile(path + ".py"):
+        return True
+    name = parts[-1]
+    for dirpath, dirnames, filenames in os.walk(root):
+        if name + ".py" in filenames or name in dirnames:
+            return True
+    return False
 
 
 def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
@@ -187,10 +194,7 @@ def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
             graph.add_node(name, label="local")
 
     internal = (
-        observations["locals"]
-        | observations["functions"]
-        | observations["classes"]
-        | {module_name}
+        observations["locals"] | observations["functions"] | observations["classes"] | {module_name}
     )
 
     for name in observations["usages"]:
@@ -288,9 +292,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         declared_symbols.update(obs.get("symbols", {}))
 
     used_modules = {
-        m
-        for m in merged_obs["modules"]
-        if not _is_stdlib(m) and not _is_local_module(m, root)
+        m for m in merged_obs["modules"] if not _is_stdlib(m) and not _is_local_module(m, root)
     }
 
     result: Dict[str, Any] = {
@@ -299,7 +301,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
             "ghost",
         ),
         "zombie_dependencies": _normalize_result(
-            import_zombie.analyze(merged_obs),
+            import_zombie.analyze(merged_obs, root),
             "zombie",
         ),
         "declared_dependencies": {
@@ -322,9 +324,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         "unused_dependencies": {
             "type": "unused_dependencies",
             "items": [
-                declared_symbols[name]
-                for name in declared_symbols
-                if name not in used_modules
+                declared_symbols[name] for name in declared_symbols if name not in used_modules
             ],
         },
         "outdated_dependencies": {

@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from py_pip_man.gui.constants import BG, T_MAIN, T_MID, T_TITLE
+from py_pip_man.gui.constants import BG, T_MAIN, T_MID, T_TITLE, FONT
 
 def configure_style():
     """
@@ -20,14 +20,14 @@ def configure_style():
         rowheight=40,
         borderwidth=0,
         relief="flat",
-        font=("Helvetica", 11),
+        font=(FONT, 11),
     )
 
     style.configure(
         "T.Treeview.Heading",
         background="#11264A",
         foreground=T_MID,
-        font=("Helvetica", 10, "bold"),
+        font=(FONT, 10, "bold"),
         relief="flat",
         borderwidth=0,
     )

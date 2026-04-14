@@ -39,7 +39,7 @@ def extract_tokens(filename: str) -> Dict[str, Any]:
     if parser is None:
         raise ValueError(f"Unsupported dependency file: {filename}")
 
-    with open(filename, "r", encoding="utf-8") as fh:
+    with open(filename, "r") as fh:
         content = fh.read()
 
     return parser(filename, content)

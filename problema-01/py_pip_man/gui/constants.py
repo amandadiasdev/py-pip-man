@@ -1,4 +1,5 @@
 import os
+import platform
 
 BG = "#08142B"
 HDR_BG = "#091531"
@@ -25,3 +26,9 @@ DEPENDENCY_TYPES = [
     ("missing_dependencies", "missing", "Missing"),
     ("unused_dependencies", "unused", "Unused"),
 ]
+
+
+if platform.system() == "Windows":
+    FONT = "Segoe UI"
+else:
+    FONT = "Noto Sans"

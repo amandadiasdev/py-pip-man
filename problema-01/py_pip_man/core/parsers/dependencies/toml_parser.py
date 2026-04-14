@@ -3,7 +3,7 @@ Lightweight parser for ``pyproject.toml`` dependency sections using pytoml.
 """
 
 from typing import Any, Dict
-import pytoml
+import tomllib
 
 
 def _normalize_package_name(name: str) -> str:
@@ -39,7 +39,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
     observations = _empty_observations()
 
     try:
-        data = pytoml.loads(content)
+        data = tomllib.loads(content)
     except Exception:
         return observations  # fail-safe
 

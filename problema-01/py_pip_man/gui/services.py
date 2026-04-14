@@ -1,5 +1,6 @@
 from py_pip_man.gui.constants import DEPENDENCY_TYPES
 
+
 def get_items(result, key):
     """
     Returns a list of items from a given category of the analysis result.
@@ -81,7 +82,6 @@ def calculate_counters(result: dict) -> dict:
     Returns:
         dict: Dictionary with the count of each dependency type:
               {
-                  "all": int,
                   "declared": int,
                   "ghost": int,
                   "zombie": int,
@@ -94,7 +94,11 @@ def calculate_counters(result: dict) -> dict:
     for key, status, _ in DEPENDENCY_TYPES:
         counters[status] = len(get_items(result, key))
 
-    counters["all"] = sum(counters.values())
+    all_names = set()
+    for key, _, _ in DEPENDENCY_TYPES:
+        for item in get_items(result, key):
+            all_names.add(extract_item_name(item))
+    counters["all"] = len(all_names)
 
     return counters
 
