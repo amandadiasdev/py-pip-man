@@ -163,23 +163,19 @@ def _should_ignore(
 
     parts = rel.split("/")
 
-    # Ignora por diretórios padrão ou .gitignore
     for part in parts:
         if part in DEFAULT_IGNORED_DIRS or part in ignore_patterns:
             return True
 
     basename = os.path.basename(path)
 
-    # Ignora por arquivos padrão ou .gitignore
     if basename in DEFAULT_IGNORED_FILES or basename in ignore_patterns:
         return True
 
-    # Ignora por caminhos configurados pelo usuário na GUI/CLI
     if _matches_user_ignored_path(rel, ignored_paths):
         return True
 
     return False
-
 
 def _iter_project_files(
     root: str,
