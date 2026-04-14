@@ -6,7 +6,7 @@ import os
 import sys
 
 from networkx import DiGraph, compose
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple, Optional
 
 from py_pip_man.config import (
     DEFAULT_IGNORED_DIRS,
@@ -33,10 +33,10 @@ from py_pip_man.core.analyzers.usage_analyzers import ghost_analyzer as usage_gh
 from py_pip_man.core.analyzers.usage_analyzers import zombie_analyzer as usage_zombie
 from py_pip_man.core.analyzers.package_analyzers import outdated_analyzer
 
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
 
 def _empty_observations() -> Dict[str, Any]:
     return {
@@ -76,7 +76,6 @@ def _normalize_result(result: Any, kind: str) -> Dict[str, Any]:
     if isinstance(result, dict) and "items" in result:
         return result
 
-    # fallback for legacy analyzers returning List[str]
     return {
         "type": f"{kind}_dependencies",
         "items": [
@@ -100,6 +99,10 @@ def _is_requirements_file(filename: str) -> bool:
     return os.path.basename(filename) in SUPPORTED_REQ_FILES
 
 
+def _normalize_path(path: str) -> str:
+    return path.replace("\\", "/").strip().rstrip("/")
+
+
 def _load_gitignore(root: str) -> Set[str]:
     path = os.path.join(root, ".gitignore")
     patterns: Set[str] = set()
@@ -110,41 +113,99 @@ def _load_gitignore(root: str) -> Set[str]:
     with open(path, "r", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
+
             if not line or line.startswith("#"):
                 continue
+
             if line.endswith("/"):
                 line = line[:-1]
-            patterns.add(line)
+
+            patterns.add(_normalize_path(line))
 
     return patterns
 
 
-def _should_ignore(path: str, root: str, ignore_patterns: Set[str]) -> bool:
-    rel = os.path.relpath(path, root)
-    parts = rel.split(os.sep)
+def _matches_user_ignored_path(rel_path: str, ignored_paths: Set[str]) -> bool:
+    """
+    Checks whether a relative path matches a user-defined ignored path.
+    Examples:
+    - ignored_paths = {"tests", "docs", "src/legacy"}
+    - matches:
+        tests
+        tests/unit/test_x.py
+        docs/readme.md
+        src/legacy/module.py
+    """
+    rel_path = _normalize_path(rel_path)
 
+    for ignored in ignored_paths:
+        ignored = _normalize_path(ignored)
+
+        if not ignored:
+            continue
+
+        if rel_path == ignored or rel_path.startswith(ignored + "/"):
+            return True
+
+    return False
+
+
+def _should_ignore(
+    path: str,
+    root: str,
+    ignore_patterns: Set[str],
+    ignored_paths: Optional[Set[str]] = None,
+) -> bool:
+    ignored_paths = ignored_paths or set()
+
+    rel = os.path.relpath(path, root)
+    rel = _normalize_path(rel)
+
+    parts = rel.split("/")
+
+    # Ignora por diretórios padrão ou .gitignore
     for part in parts:
         if part in DEFAULT_IGNORED_DIRS or part in ignore_patterns:
             return True
 
     basename = os.path.basename(path)
-    return basename in DEFAULT_IGNORED_FILES or basename in ignore_patterns
+
+    # Ignora por arquivos padrão ou .gitignore
+    if basename in DEFAULT_IGNORED_FILES or basename in ignore_patterns:
+        return True
+
+    # Ignora por caminhos configurados pelo usuário na GUI/CLI
+    if _matches_user_ignored_path(rel, ignored_paths):
+        return True
+
+    return False
 
 
-def _iter_project_files(root: str) -> Tuple[List[str], List[str]]:
+def _iter_project_files(
+    root: str,
+    ignored_paths: Optional[Set[str]] = None,
+) -> Tuple[List[str], List[str]]:
     py_files: List[str] = []
     req_files: List[str] = []
     ignore_patterns = _load_gitignore(root)
+    ignored_paths = ignored_paths or set()
 
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [
-            d for d in dirnames if d not in DEFAULT_IGNORED_DIRS and d not in ignore_patterns
+            d
+            for d in dirnames
+            if not _should_ignore(
+                os.path.join(dirpath, d),
+                root,
+                ignore_patterns,
+                ignored_paths,
+            )
         ]
 
         for f in filenames:
             full = os.path.join(dirpath, f)
 
-            if _should_ignore(full, root, ignore_patterns):
+            if _should_ignore(full, root, ignore_patterns, ignored_paths):
                 continue
 
             if _is_python_file(full):
@@ -162,18 +223,9 @@ def _is_stdlib(module: str) -> bool:
 
 
 def _is_local_module(module: str, root: str) -> bool:
-    if module == os.path.basename(root):
-        return True
-
     parts = module.split(".")
     path = os.path.join(root, *parts)
-    if os.path.isdir(path) or os.path.isfile(path + ".py"):
-        return True
-    name = parts[-1]
-    for dirpath, dirnames, filenames in os.walk(root):
-        if name + ".py" in filenames or name in dirnames:
-            return True
-    return False
+    return os.path.isdir(path) or os.path.isfile(path + ".py")
 
 
 def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
@@ -194,7 +246,10 @@ def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
             graph.add_node(name, label="local")
 
     internal = (
-        observations["locals"] | observations["functions"] | observations["classes"] | {module_name}
+        observations["locals"]
+        | observations["functions"]
+        | observations["classes"]
+        | {module_name}
     )
 
     for name in observations["usages"]:
@@ -214,7 +269,6 @@ def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
-
 
 def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
     if _is_python_file(filename):
@@ -257,10 +311,29 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
 
     raise ValueError(f"Unsupported file: {filename}")
 
+def analyze_project(
+    root: str,
+    ignored_paths: Optional[List[str]] = None,
+) -> Tuple[DiGraph, Dict[str, Any]]:
+    """
+    Analyze a whole project, allowing user-configured ignored paths.
 
-def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
-    py_files, req_files = _iter_project_files(root)
+    Parameters
+    ----------
+    root : str
+        Project root directory.
+    ignored_paths : list[str] | None
+        Relative paths or folder names to ignore, e.g.:
+        ["tests", "docs", ".venv", "src/legacy"]
+    """
+    ignored_paths_set: Set[str] = {
+        _normalize_path(path)
+        for path in (ignored_paths or [])
+        if str(path).strip()
+    }
 
+    py_files, req_files = _iter_project_files(root, ignored_paths_set)
+    
     global_graph = DiGraph()
     merged_obs = _empty_observations()
 
@@ -274,7 +347,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
     req_modules: Set[str] = set()
     declared_symbols: Dict[str, Any] = {}
 
-    PRIORITY = {
+    priority = {
         "pyproject.toml": 0,
         "requirements.txt": 1,
         "poetry.lock": 2,
@@ -283,7 +356,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
 
     sorted_req_files = sorted(
         req_files,
-        key=lambda f: PRIORITY.get(os.path.basename(f), 0),
+        key=lambda f: priority.get(os.path.basename(f), 99),
     )
 
     for f in sorted_req_files:
@@ -292,7 +365,9 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         declared_symbols.update(obs.get("symbols", {}))
 
     used_modules = {
-        m for m in merged_obs["modules"] if not _is_stdlib(m) and not _is_local_module(m, root)
+        m
+        for m in merged_obs["modules"]
+        if not _is_stdlib(m) and not _is_local_module(m, root)
     }
 
     result: Dict[str, Any] = {
@@ -301,7 +376,7 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
             "ghost",
         ),
         "zombie_dependencies": _normalize_result(
-            import_zombie.analyze(merged_obs, root),
+            import_zombie.analyze(merged_obs),
             "zombie",
         ),
         "declared_dependencies": {
@@ -324,7 +399,9 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
         "unused_dependencies": {
             "type": "unused_dependencies",
             "items": [
-                declared_symbols[name] for name in declared_symbols if name not in used_modules
+                declared_symbols[name]
+                for name in declared_symbols
+                if name not in used_modules
             ],
         },
         "outdated_dependencies": {
@@ -338,6 +415,14 @@ def analyze_project(root: str) -> Tuple[DiGraph, Dict[str, Any]]:
                     for sym in declared_symbols.values()
                 ]
             ),
+        },
+        "analyzed_files": {
+            "type": "analyzed_files",
+            "items": sorted(py_files + req_files),
+        },
+        "ignored_paths": {
+            "type": "ignored_paths",
+            "items": sorted(ignored_paths_set),
         },
     }
 
