@@ -22,4 +22,6 @@ state = {
     "btn_analyze": None,
     "selected_path": None,
     "selected_type": None,
+    "entry_ignore": None,
+    "ignored_paths": [],
 }

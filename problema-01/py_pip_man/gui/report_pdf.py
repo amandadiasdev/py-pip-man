@@ -42,11 +42,11 @@ def draw_pdf_header(pdf, width, height, logo_path):
             logo_drawn = False
 
     if not logo_drawn:
-        pdf.setFont("Helvetica-Bold", 18)
+        pdf.setFont("FONT-Bold", 18)
         pdf.drawString(18 * mm, height - 20 * mm, "pypiman")
 
     pdf.setFillColorRGB(0, 0, 0)
-    pdf.setFont("Helvetica-Bold", 16)
+    pdf.setFont("FONT-Bold", 16)
     pdf.drawRightString(width - 18 * mm, height - 20 * mm, "Report")
 
     pdf.setLineWidth(0.8)
@@ -71,7 +71,7 @@ def draw_pdf_footer(pdf, width):
     pdf.setLineWidth(0.5)
     pdf.line(18 * mm, 18 * mm, width - 18 * mm, 18 * mm)
 
-    pdf.setFont("Helvetica-Oblique", 9)
+    pdf.setFont("FONT-Oblique", 9)
     pdf.drawString(18 * mm, 13 * mm, f"Generated on: {generation_date}")
     pdf.drawRightString(width - 18 * mm, 13 * mm, "PyPipMan - Dependency Report")
 
@@ -153,7 +153,7 @@ def start_new_table_page(pdf, width, height, logo_path):
 
     y = height - 45 * mm
 
-    pdf.setFont("Helvetica-Bold", 10)
+    pdf.setFont("FONT-Bold", 10)
     pdf.drawString(18 * mm, y, "DEPENDENCY")
     pdf.drawString(90 * mm, y, "STATUS")
     pdf.drawString(120 * mm, y, "SIZE (KB)")
@@ -164,7 +164,7 @@ def start_new_table_page(pdf, width, height, logo_path):
     pdf.line(18 * mm, y, width - 18 * mm, y)
     y -= 6 * mm
 
-    pdf.setFont("Helvetica", 10)
+    pdf.setFont("FONT", 10)
     return y
 
 
@@ -189,11 +189,11 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
     Returns:
         float: New vertical position after drawing the table.
     """
-    pdf.setFont("Helvetica-Bold", 13)
+    pdf.setFont("FONT-Bold", 13)
     pdf.drawString(18 * mm, y, "Dependency Details")
     y -= 8 * mm
 
-    pdf.setFont("Helvetica-Bold", 10)
+    pdf.setFont("FONT-Bold", 10)
     pdf.drawString(18 * mm, y, "DEPENDENCY")
     pdf.drawString(90 * mm, y, "STATUS")
     pdf.drawString(120 * mm, y, "SIZE (KB)")
@@ -204,7 +204,7 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
     pdf.line(18 * mm, y, width - 18 * mm, y)
     y -= 6 * mm
 
-    pdf.setFont("Helvetica", 10)
+    pdf.setFont("FONT", 10)
 
     for row in rows:
         name = str(row.get("name", "-"))
@@ -265,11 +265,11 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     y = height - 55 * mm
 
-    pdf.setFont("Helvetica-Bold", 13)
+    pdf.setFont("FONT-Bold", 13)
     pdf.drawString(18 * mm, y, "Analysis Information")
     y -= 8 * mm
 
-    pdf.setFont("Helvetica", 11)
+    pdf.setFont("FONT", 11)
     pdf.drawString(
         18 * mm, y, f"Analysis type: {report_data.get('analysis_type', '---')}"
     )
@@ -293,11 +293,11 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
 
     y -= 4 * mm
 
-    pdf.setFont("Helvetica-Bold", 13)
+    pdf.setFont("FONT-Bold", 13)
     pdf.drawString(18 * mm, y, "Summary")
     y -= 8 * mm
 
-    pdf.setFont("Helvetica", 11)
+    pdf.setFont("FONT", 11)
 
     counters = report_data.get("counters", {})
 
@@ -329,11 +329,11 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
             draw_pdf_header(pdf, width, height, logo_path)
             y = height - 45 * mm
 
-        pdf.setFont("Helvetica-Bold", 13)
+        pdf.setFont("FONT-Bold", 13)
         pdf.drawString(18 * mm, y, "Graph Information")
         y -= 8 * mm
 
-        pdf.setFont("Helvetica", 11)
+        pdf.setFont("FONT", 11)
 
         try:
             nodes = graph.number_of_nodes()

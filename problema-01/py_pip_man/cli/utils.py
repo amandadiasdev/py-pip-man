@@ -123,9 +123,13 @@ def _format_item(item: Any) -> str:
     latest = item.get("latest_version")
     if installed and latest:
         if installed != latest:
-            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
+            status_line = (
+                f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
+            )
         else:
-            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
+            status_line = (
+                f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
+            )
         return f"{main}\n{status_line}"
 
     if file:
@@ -195,39 +199,3 @@ def format_graph_summary(graph: Any) -> str:
         return section("Graph Summary") + "\n" + dim("  (unavailable)")
 
 
-def plot_graph(graph) -> None:
-    stdlib = sys.stdlib_module_names
-
-    external_modules = {
-        n
-        for n, d in graph.nodes(data=True)
-        if d.get("label") == "module" and n not in stdlib
-    }
-
-    file_graph = nx.DiGraph()
-
-    for src, dst in graph.edges():
-        if dst in external_modules:
-            file_graph.add_node(src, label="file")
-            file_graph.add_node(dst, label="module")
-            file_graph.add_edge(src, dst)
-
-    colors = [
-        "lightgreen" if d.get("label") == "file" else "lightblue"
-        for _, d in file_graph.nodes(data=True)
-    ]
-
-    plt.figure(figsize=(12, 8))
-    pos = nx.spring_layout(file_graph, seed=42, k=2)
-    nx.draw(
-        file_graph,
-        pos,
-        with_labels=True,
-        node_color=colors,
-        edge_color="gray",
-        node_size=3000,
-        font_size=9,
-        arrows=True,
-    )
-    plt.title("Files → External Dependencies")
-    plt.show()

@@ -5,8 +5,7 @@ Parser for ``uv.lock`` and ``poetry.lock`` files.
 import os
 from typing import Any, Dict
 
-import pytoml
-
+import tomllib
 
 def _normalize_package_name(name: str) -> str:
     return name.lower().replace("-", "_")
@@ -48,7 +47,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
     observations = _empty_observations()
 
     try:
-        data = pytoml.loads(content)
+        data = tomllib.loads(content)
     except Exception:
         return observations  # fail-safe
 

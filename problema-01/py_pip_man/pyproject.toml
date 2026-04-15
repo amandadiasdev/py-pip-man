@@ -7,19 +7,16 @@ license = { text = "MIT" }
 authors = [
     { name = "py_pip_man" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
-    "click",
-    "networkx",
-    "requests",
-    "rich",
-    "readchar",
-    "prompt_toolkit",
-    "pandas",
-    "pytoml",
-    "packaging",
-    "matplotlib>=3.10.8",
-    "reportlab>=4.4.10",
+    "click>=8.0.0",
+    "networkx>=3.0",
+    "requests>=2.32.5",
+    "prompt-toolkit>=3.0",
+    "reportlab>=4.0",
+    "rich>=13.0",
+    "matplotlib>=3.0",
+    "pandas>=2.0",
 ]
 
 [project.scripts]
@@ -33,4 +30,5 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=9.0.2",
     "pytest-mock>=3.15.1",
+    "ruff>=0.15.10",
 ]

@@ -21,8 +21,8 @@ from py_pip_man.cli.utils import (
     bullet_list,
 )
 
+""
 from py_pip_man.core.output.output_manager import export_results
-from py_pip_man.cli.utils import plot_graph
 from py_pip_man.gui.dashboard import start_gui
 
 # ---------------------------------------------------------------------------
@@ -83,10 +83,7 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
 
     if output:
         filepath, format = output.split(".", 1) if "." in output else (output, "json")
-        export_results([result], filepath, format_type=format)
-
-    if show_graph:
-        plot_graph(dependency_graph)
+        export_results(result, filepath, format_type=format)
 
     if show_graph or graph_edges:
         click.echo(format_graph_summary(dependency_graph))
@@ -125,10 +122,6 @@ def check_cmd(path: str, show_graph: bool, output: str) -> None:
     if output:
         filepath, format = output.split(".", 1) if "." in output else (output, "json")
         export_results(result, filepath, format_type=format)
-
-    if show_graph:
-        click.echo(format_graph_summary(dependency_graph))
-        plot_graph(dependency_graph)
 
     issues = (
         _extract_items(result.get("ghost_dependencies"))
@@ -174,9 +167,6 @@ def graph_cmd(path: str, edges: bool, nodes: bool, show_graph: bool) -> None:
         sys.exit(1)
 
     click.echo(format_graph_summary(dependency_graph))
-
-    if show_graph:
-        plot_graph(dependency_graph)
 
     if nodes:
         click.echo(section("Nodes"))

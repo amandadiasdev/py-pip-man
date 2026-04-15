@@ -32,12 +32,6 @@ except ModuleNotFoundError:
 
 
 def add_button_hover(button, normal_bg, hover_bg):
-    """
-    Adds hover effects to a button widget.
-
-    Changes the button background color when the mouse enters or leaves,
-    provided the button is not disabled.
-    """
     def on_enter(event):
         if str(button["state"]) != "disabled":
             button.config(bg=hover_bg)
@@ -51,12 +45,6 @@ def add_button_hover(button, normal_bg, hover_bg):
 
 
 def build_standard_button(parent, text, command):
-    """
-    Creates and returns a styled standard button.
-
-    Applies consistent styling and hover behavior to buttons used
-    throughout the interface.
-    """
     button = tk.Button(
         parent,
         text=text,
@@ -78,12 +66,6 @@ def build_standard_button(parent, text, command):
 
 
 def build_header(parent):
-    """
-    Builds the header section of the interface.
-
-    Displays the application logo or title and includes action buttons
-    for exporting CSV and PDF reports.
-    """
     header = tk.Frame(parent, bg=HDR_BG)
     header.pack(fill="x")
 
@@ -121,37 +103,29 @@ def build_header(parent):
     buttons = tk.Frame(inner, bg=HDR_BG)
     buttons.pack(side="right")
 
-    btn_export_report = build_standard_button(
+    build_standard_button(
         buttons,
         "Export Report",
         export_report,
-    )
-    btn_export_report.pack(side="right", padx=(8, 0))
+    ).pack(side="right", padx=(8, 0))
 
-    btn_export_csv = build_standard_button(
+    build_standard_button(
         buttons,
         "Export CSV",
         export_csv,
-    )
-    btn_export_csv.pack(side="right", padx=(8, 0))
+    ).pack(side="right", padx=(8, 0))
 
 
 def build_upload_card(parent):
-    """
-    Builds the upload card section.
-
-    Provides controls for selecting a file or project and initiating
-    the analysis process.
-    """
     card = tk.Frame(
         parent,
         bg=CARD,
         highlightbackground=BORDER,
         highlightthickness=1,
         bd=0,
-        height=220,
+        height=320,
     )
-    card.pack(fill="x", pady=(0, 14))
+    card.pack(fill="x", pady=(0, 22))
     card.pack_propagate(False)
 
     tk.Label(
@@ -159,8 +133,8 @@ def build_upload_card(parent):
         text="IMPORT",
         bg=CARD,
         fg=T_TITLE,
-        font=("Helvetica", 13, "bold"),
-    ).pack(pady=(20, 12))
+        font=("Helvetica", 15, "bold"),
+    ).pack(pady=(18, 10))
 
     state["lbl_file"] = tk.Label(
         card,
@@ -169,55 +143,67 @@ def build_upload_card(parent):
         fg=T_MID,
         font=("Helvetica", 10),
     )
-    state["lbl_file"].pack(pady=(0, 16))
+    state["lbl_file"].pack(pady=(0, 18))
 
     buttons = tk.Frame(card, bg=CARD)
-    buttons.pack(pady=(0, 14))
+    buttons.pack(pady=(0, 16))
 
-    btn_file = build_standard_button(
+    build_standard_button(
         buttons,
         "Analyze File",
         analyze_file_action,
-    )
-    btn_file.pack(side="left", padx=8)
+    ).pack(side="left", padx=10)
 
-    btn_project = build_standard_button(
+    build_standard_button(
         buttons,
         "Analyze Project",
         analyze_project_action,
-    )
-    btn_project.pack(side="left", padx=8)
+    ).pack(side="left", padx=10)
 
-    state["btn_analyze"] = tk.Button(
+    ignore_frame = tk.Frame(card, bg=CARD)
+    ignore_frame.pack(pady=(4, 14))
+
+    tk.Label(
+        ignore_frame,
+        text="Ignored folders (e.g.: tests, docs, .venv):",
+        bg=CARD,
+        fg=T_MID,
+        font=("Helvetica", 10),
+    ).pack(pady=(0, 6))
+
+    entry_box = tk.Frame(
+        ignore_frame,
+        bg=BORDER,
+        highlightbackground=BORDER,
+        highlightthickness=1,
+        bd=0,
+    )
+    entry_box.pack()
+
+    entry_ignore = tk.Entry(
+        entry_box,
+        width=44,
+        font=("Helvetica", 11),
+        relief="flat",
+        bd=0,
+        highlightthickness=0,
+        justify="left",
+    )
+    entry_ignore.pack(ipady=6, ipadx=8, padx=1, pady=1)
+    entry_ignore.insert(0, "tests, docs, .venv")
+
+    state["entry_ignore"] = entry_ignore
+
+    state["btn_analyze"] = build_standard_button(
         card,
-        text="Analyze",
-        command=run_analysis,
-        bg="#2B356B",
-        fg="#C7D0F5",
-        activebackground="#2B356B",
-        activeforeground="#C7D0F5",
-        disabledforeground="#C7D0F5",
-        relief="raised",
-        bd=2,
-        font=("Helvetica", 11, "bold"),
-        cursor="hand2",
-        padx=18,
-        pady=10,
-        width=16,
-        state="disabled",
+        "Analyze",
+        run_analysis,
     )
-    state["btn_analyze"].pack(pady=(4, 20))
-
-    add_button_hover(state["btn_analyze"], PRI, PRI2)
+    state["btn_analyze"].config(state="disabled")
+    state["btn_analyze"].pack(pady=(6, 18))
 
 
 def build_metric_card(parent, title):
-    """
-    Creates a metric card widget.
-
-    Displays a title and a numeric value that can be updated dynamically
-    based on analysis results.
-    """
     card = tk.Frame(
         parent,
         bg=CARD,
@@ -257,15 +243,10 @@ def build_metric_card(parent, title):
 
     return number
 
-def build_metrics_row(parent):
-    """
-    Builds the rows of metric cards.
 
-    Organizes and initializes all metric indicators used to display
-    analysis counters.
-    """
+def build_metrics_row(parent):
     row1 = tk.Frame(parent, bg=BG)
-    row1.pack(fill="x", pady=(0, 12))
+    row1.pack(fill="x", pady=(8, 12))
 
     row2 = tk.Frame(parent, bg=BG)
     row2.pack(fill="x", pady=(0, 12))
@@ -282,13 +263,8 @@ def build_metrics_row(parent):
     for key, label, parent_row in mapping:
         state[key] = build_metric_card(parent_row, label)
 
-def build_filters(parent):
-    """
-    Builds the filter buttons section.
 
-    Creates buttons for each filter category and stores references
-    for dynamic updates and interactions.
-    """
+def build_filters(parent):
     area = tk.Frame(parent, bg=BG, height=56)
     area.pack(fill="x")
     area.pack_propagate(False)
@@ -331,12 +307,6 @@ def build_filters(parent):
 
 
 def build_table_section(parent):
-    """
-    Builds the table section for displaying analysis results.
-
-    Includes filter controls, a Treeview widget for listing dependencies,
-    and a scrollbar for navigation.
-    """
     panel = tk.Frame(parent, bg=BG)
     panel.pack(fill="both", expand=True)
 
@@ -416,12 +386,6 @@ def build_table_section(parent):
 
 
 def build_interface():
-    """
-    Builds the complete graphical interface.
-
-    Assembles all main sections, including header, upload card,
-    metric cards, and results table.
-    """
     root = state["root"]
 
     wrapper = tk.Frame(root, bg=BG)

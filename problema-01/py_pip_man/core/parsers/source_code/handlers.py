@@ -18,10 +18,10 @@ from py_pip_man.core.parsers.source_code.utils import (
     collect_function_args,
 )
 
-
 # ---------------------------------------------------------------------------
 # Individual handlers
 # ---------------------------------------------------------------------------
+
 
 def handle_import(node: ast.Import, graph: DiGraph, obs: Dict[str, Any]) -> None:
     for alias in node.names:
@@ -42,6 +42,10 @@ def handle_import_from(node: ast.ImportFrom, graph: DiGraph, obs: Dict[str, Any]
         return
 
     module = node.module.split(".")[0]
+
+    if module == "__future__":
+        return
+
     obs["modules"].add(module)
     graph.add_node(module, label="module")
 
@@ -102,6 +106,11 @@ def handle_name(node: ast.Name, graph: DiGraph, obs: Dict[str, Any]) -> None:
         obs["usages"].add(node.id)
 
 
+def handle_attribute(node: ast.Attribute, graph: DiGraph, obs: Dict[str, Any]) -> None:
+    if isinstance(node.value, ast.Name):
+        obs["usages"].add(node.value.id)
+
+
 # ---------------------------------------------------------------------------
 # Dispatch table  (Open/Closed: add new node types here without touching
 # the parser or the analyzers)
@@ -113,20 +122,17 @@ DISPATCH: Dict[Type[ast.AST], Callable] = {
     ast.FunctionDef: handle_function,
     ast.AsyncFunctionDef: handle_function,
     ast.ClassDef: handle_class,
-
     ast.Assign: handle_assign_like,
     ast.AnnAssign: handle_assign_like,
     ast.AugAssign: handle_assign_like,
     ast.NamedExpr: handle_assign_like,
     ast.comprehension: handle_assign_like,
-
     ast.For: handle_for,
     ast.AsyncFor: handle_for,
-
     ast.With: handle_with,
     ast.ExceptHandler: handle_except,
-
     ast.Name: handle_name,
+    ast.Attribute: handle_attribute,
 }
 
 
