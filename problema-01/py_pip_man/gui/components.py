@@ -55,7 +55,7 @@ def build_standard_button(parent, text, command):
         activeforeground="white",
         relief="raised",
         bd=2,
-        font=("Helvetica", 11, "bold"),
+        font=("FONT", 11, "bold"),
         cursor="hand2",
         padx=18,
         pady=10,
@@ -89,7 +89,7 @@ def build_header(parent):
                 text="pypipman",
                 bg=HDR_BG,
                 fg=T_TITLE,
-                font=("Helvetica", 24, "bold"),
+                font=("FONT", 24, "bold"),
             ).pack(anchor="w", padx=(5, 0), pady=(20, 0))
     except OSError:
         tk.Label(
@@ -97,7 +97,7 @@ def build_header(parent):
             text="pypipman",
             bg=HDR_BG,
             fg=T_TITLE,
-            font=("Helvetica", 24, "bold"),
+            font=("FONT", 24, "bold"),
         ).pack(anchor="w", padx=(5, 0), pady=(20, 0))
 
     buttons = tk.Frame(inner, bg=HDR_BG)
@@ -133,7 +133,7 @@ def build_upload_card(parent):
         text="IMPORT",
         bg=CARD,
         fg=T_TITLE,
-        font=("Helvetica", 15, "bold"),
+        font=("FONT", 15, "bold"),
     ).pack(pady=(18, 10))
 
     state["lbl_file"] = tk.Label(
@@ -141,7 +141,7 @@ def build_upload_card(parent):
         text="Select a Python/requirements file or a project folder",
         bg=CARD,
         fg=T_MID,
-        font=("Helvetica", 10),
+        font=("FONT", 10),
     )
     state["lbl_file"].pack(pady=(0, 18))
 
@@ -168,7 +168,7 @@ def build_upload_card(parent):
         text="Ignored folders (e.g.: tests, docs, .venv):",
         bg=CARD,
         fg=T_MID,
-        font=("Helvetica", 10),
+        font=("FONT", 10),
     ).pack(pady=(0, 6))
 
     entry_box = tk.Frame(
@@ -183,7 +183,7 @@ def build_upload_card(parent):
     entry_ignore = tk.Entry(
         entry_box,
         width=44,
-        font=("Helvetica", 11),
+        font=("FONT", 11),
         relief="flat",
         bd=0,
         highlightthickness=0,
@@ -226,7 +226,7 @@ def build_metric_card(parent, title):
         text=title,
         bg=CARD,
         fg=T_MAIN,
-        font=("Helvetica", 11),
+        font=("FONT", 11),
     ).pack(anchor="w", pady=(14, 0))
 
     right = tk.Frame(inner, bg=CARD)
@@ -237,7 +237,7 @@ def build_metric_card(parent, title):
         text="0",
         bg=CARD,
         fg=T_TITLE,
-        font=("Helvetica", 24, "bold"),
+        font=("FONT", 24, "bold"),
     )
     number.pack(anchor="e", pady=(10, 0))
 
@@ -276,7 +276,6 @@ def build_filters(parent):
     center.pack(expand=True)
 
     definitions = [
-        ("All (0)", "all"),
         ("Declared (0)", "declared"),
         ("Ghost (0)", "ghost"),
         ("Zombie (0)", "zombie"),
@@ -297,7 +296,7 @@ def build_filters(parent):
             relief="flat",
             bd=0,
             cursor="hand2",
-            font=("Helvetica", 12),
+            font=("FONT", 12),
             padx=14,
             pady=8,
             command=lambda c=key: apply_filter(c),
@@ -319,7 +318,7 @@ def build_table_section(parent):
         text="Analysis Results",
         bg=BG,
         fg=T_TITLE,
-        font=("Helvetica", 13, "bold"),
+        font=("FONT", 13, "bold"),
     ).pack(anchor="w", padx=14, pady=(10, 0))
 
     card = tk.Frame(
