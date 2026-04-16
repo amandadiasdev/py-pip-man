@@ -67,7 +67,7 @@ def fill_table():
     filtered_rows = filter_rows(state["table_rows"], state["active_filter"])
 
     for row in filtered_rows:
-        tree.insert("", "end", values=(row["name"], row["status"].upper()), tags=("r",))
+        tree.insert("", "end", values=(row["name"], row["status"].upper(), row["size_kb"], row["age_days"]), tags=("r",))
 
 
 def apply_filter(key: str):

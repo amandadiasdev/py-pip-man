@@ -34,9 +34,9 @@ def export_csv():
     try:
         with open(path, "w", encoding="utf-8", newline="") as file:
             writer = csv.writer(file, delimiter=";")
-            writer.writerow(["dependency", "status"])
+            writer.writerow(["dependency", "status", "size_kb", "age_days"])
             for row in state["table_rows"]:
-                writer.writerow([row["name"], row["status"]])
+                writer.writerow([row["name"], row["status"], row["size_kb"], row["age_days"]])
 
         messagebox.showinfo("Export CSV", f"File saved:\n{path}")
 

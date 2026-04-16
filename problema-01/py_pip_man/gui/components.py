@@ -343,7 +343,7 @@ def build_table_section(parent):
     inner = tk.Frame(table_frame, bg=BG)
     inner.pack(fill="both", expand=True)
 
-    columns = ("name", "status")
+    columns = ("name", "status", "size_kb", "age_days")
     state["tree"] = ttk.Treeview(
         inner,
         columns=columns,
@@ -354,11 +354,15 @@ def build_table_section(parent):
     headings = {
         "name": "DEPENDENCY",
         "status": "STATUS",
+        "size_kb": "SIZE (KB)",
+        "age_days": "AGE (DAYS)",
     }
 
     widths = {
         "name": 420,
         "status": 180,
+        "size_kb": 120,
+        "age_days": 120,
     }
 
     for col in columns:

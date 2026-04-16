@@ -65,6 +65,8 @@ def build_table_rows(result: dict) -> list:
                 {
                     "name": extract_item_name(item),
                     "status": status,
+                    "size_kb": item.get("size_kb", 0.0),
+                    "age_days": item.get("age_days", 0),
                 }
             )
 
