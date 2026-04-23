@@ -218,8 +218,18 @@ def _is_stdlib(module: str) -> bool:
 
 def _is_local_module(module: str, root: str) -> bool:
     parts = module.split(".")
+
     path = os.path.join(root, *parts)
-    return os.path.isdir(path) or os.path.isfile(path + ".py")
+    if os.path.isdir(path) or os.path.isfile(path + ".py"):
+        return True
+
+    root_basename = os.path.basename(root.rstrip("/\\"))
+    if parts[0] == root_basename:
+        path_without_root_name = os.path.join(root, *parts[1:])
+        if os.path.isdir(path_without_root_name) or os.path.isfile(path_without_root_name + ".py"):
+            return True
+    
+    return False
 
 
 def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
@@ -265,7 +275,7 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
         observations = py_extract_tokens(filename)
         graph = _build_graph(filename, observations)
 
-        return graph, {
+        result = {
             "ghost_dependencies": _normalize_result(
                 usage_ghost.analyze(filename, observations),
                 "ghost",
@@ -275,12 +285,13 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
                 "zombie",
             ),
         }
+        return graph, enrich_with_metrics(result)
 
     if _is_requirements_file(filename):
         observations = req_extract_tokens(filename)
         graph = _build_graph(filename, observations)
 
-        return graph, {
+        result = {
             "declared_dependencies": {
                 "type": "declared_dependencies",
                 "items": list(observations.get("symbols", {}).values()),
@@ -298,6 +309,7 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
                 ),
             },
         }
+        return graph, enrich_with_metrics(result)
 
     raise ValueError(f"Unsupported file: {filename}")
 
@@ -420,17 +432,33 @@ def analyze_project(
     result = enrich_with_metrics(result)
     return global_graph, result
 
+_ENRICHABLE_CATEGORIES = {
+    "declared_dependencies",
+    "unused_dependencies",
+    "outdated_dependencies",
+    "ghost_dependencies", 
+    "zombie_dependencies", 
+    "missing_dependencies",
+}
 
 def enrich_with_metrics(result: dict) -> dict:
-    """
-    Enriches dependency items with size and age metrics.
-    """
-    for category in result.values():
+    for category_key, category in result.items():
+        if category_key not in _ENRICHABLE_CATEGORIES:
+            continue
+
         items = category.get("items", [])
-        print(items)
+
         for item in items:
+            if not isinstance(item, dict):
+                continue
+
             name = item.get("name")
             version = item.get("version")
+
+            if not name:
+                continue
+
             metrics = get_dependency_metrics(name, version)
             item.update(metrics)
+
     return result

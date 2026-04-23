@@ -65,4 +65,4 @@ def resolve_project_root(target_dir: str) -> str:
     inner_folder = os.path.join(target_dir, entries[0])
 
     if len(entries) == 1 and os.path.isdir(inner_folder):
-        return inner_folder
+        return target_dir

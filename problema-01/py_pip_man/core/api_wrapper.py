@@ -144,25 +144,28 @@ def get_attribute(data: dict, attribute: str) -> str:
 def get_dependency_metrics(package_name: str, version: str | None = None) -> Dict[str, Any]:
     """
     Retrieves size and age metrics for a given package version from PyPI.
-
-    Returns:
-        {
-            "size_kb": float,
-            "age_days": int,
-            "upload_time": str | None
-        }
     """
-    data = get_info(package_name, version)
+    data = get_info(package_name)
     if not data:
         return {"size_kb": 0.0, "age_days": 0, "upload_time": None}
 
-    version = version or data.get("info", {}).get("version")
-    releases = data.get("releases", {}).get(version, [])
+    clean_version = version
+    if version and any(c in version for c in ["=", ">", "<", "^", "~"]):
+        clean_version = data.get("info", {}).get("version")
+    else:
+        clean_version = version or data.get("info", {}).get("version")
 
-    if not releases:
+    releases = data.get("releases", {})
+    target_releases = releases.get(clean_version, [])
+
+    if not target_releases:
+        clean_version = data.get("info", {}).get("version")
+        target_releases = releases.get(clean_version, [])
+
+    if not target_releases:
         return {"size_kb": 0.0, "age_days": 0, "upload_time": None}
 
-    file_info = max(releases, key=lambda r: r.get("size", 0))
+    file_info = max(target_releases, key=lambda r: r.get("size", 0))
     size_kb = round(file_info.get("size", 0) / 1024, 2)
 
     upload_time_str = (

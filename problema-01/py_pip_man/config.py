@@ -22,4 +22,7 @@ DEFAULT_IGNORED_FILES = {
 }
 
 SUPPORTED_PY_EXTENSIONS = {".py"}
-SUPPORTED_REQ_FILES = {"requirements.txt", "pyproject.toml", "uv.lock", "poetry.lock"}
+
+SUPPORTED_REQ_FILES = {"requirements.txt", "pyproject.toml"}
+
+LOCK_FILE_EXTENSION = ".lock"
