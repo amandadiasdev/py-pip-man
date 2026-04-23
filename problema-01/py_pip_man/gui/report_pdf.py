@@ -63,7 +63,7 @@ def draw_pdf_footer(pdf, width):
     - Top separator line
 
     Parameters:
-        pdf (canvas.Canvas): reportlab PDF object.
+        pdf (canvas.Canvas): PDF object.
         width (float): Page width.
     """
     generation_date = datetime.now().strftime("%Y-%m-%d at %H:%M:%S")
