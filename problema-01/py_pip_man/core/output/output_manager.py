@@ -9,7 +9,7 @@ to handle 'ghost', 'zombie', 'missing', and 'unused' dependency lists.
 import json
 from pandas import DataFrame
 
-from typing import Dict, List
+from typing import Dict, List, Callable
 
 def save_json_report(analysis_results: Dict[str, List[str]], filepath: str) -> str:
     """
@@ -84,6 +84,12 @@ def save_csv_report(result: Dict, filepath: str) -> str:
         raise
 
 
+EXPORT_FORMATS: Dict[str, Callable[[Dict, str], str]] = {
+    "json": save_json_report,
+    "csv": save_csv_report
+}
+
+
 def export_results(analysis_results: Dict[str, List[str]], filepath: str, format_type: str = "json") -> None:
     """
     Orchestrates the export of data based on the chosen format (JSON or CSV).
@@ -91,9 +97,9 @@ def export_results(analysis_results: Dict[str, List[str]], filepath: str, format
     """
     format_type = format_type.lower()
     
-    if format_type == "json":
-        save_json_report(analysis_results, filepath)
-    elif format_type == "csv":
-        save_csv_report(analysis_results, filepath)
-    else:
-        raise ValueError(f"Unsupported format: '{format_type}'. Choose 'json' or 'csv'.")
+    exporter = EXPORT_FORMATS.get(format_type)
+    
+    if not exporter:
+        raise ValueError(f"Unsupported format: '{format_type}'. Available: {list(EXPORT_FORMATS.keys())}")
+    
+    exporter(analysis_results, filepath)

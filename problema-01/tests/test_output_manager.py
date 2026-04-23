@@ -57,6 +57,7 @@ from py_pip_man.core.output.output_manager import (
     save_csv_report,
     save_json_report,
     save_multiple_csv_reports,
+    EXPORT_FORMATS
 )
 
 
@@ -248,3 +249,33 @@ def test_export_results_unknown_format_raises_value_error(tmp_path, sample_resul
     """Unsupported format_type raises ValueError with a descriptive message."""
     with pytest.raises(ValueError, match="Unsupported format"):
         export_results(sample_result, str(tmp_path / "report"), format_type="xml")
+
+
+def test_export_results_delegates_to_json(tmp_path, sample_result):
+    """Export results using JSON format via dispatcher."""
+    filepath = str(tmp_path / "report.json")
+    export_results(sample_result, filepath, format_type="json")
+
+    assert (tmp_path / "report.json").exists()
+
+
+def test_export_results_delegates_to_csv(tmp_path, sample_result):
+    """Export results using CSV format via dispatcher."""
+    base = str(tmp_path / "report")
+    export_results(sample_result, base, format_type="csv")
+
+    assert (tmp_path / "report.csv").exists()
+
+
+def test_export_results_is_case_insensitive_alt(tmp_path, sample_result):
+    """Handle case-insensitive format types in dispatcher."""
+    filepath = str(tmp_path / "report.json")
+    export_results(sample_result, filepath, format_type="JsOn")
+
+    assert (tmp_path / "report.json").exists()
+
+
+def test_export_formats_dictionary_has_correct_mappings():
+    """Verify that EXPORT_FORMATS maps keys to correct functions."""
+    assert EXPORT_FORMATS["json"] == save_json_report
+    assert EXPORT_FORMATS["csv"] == save_csv_report
