@@ -162,12 +162,15 @@ def _should_ignore(
     parts = rel.split("/")
 
     for part in parts:
-        if part in DEFAULT_IGNORED_DIRS or part in ignore_patterns:
+        if part in DEFAULT_IGNORED_DIRS:
             return True
 
     basename = os.path.basename(path)
 
-    if basename in DEFAULT_IGNORED_FILES or basename in ignore_patterns:
+    if basename in DEFAULT_IGNORED_FILES:
+        return True
+
+    if _matches_user_ignored_path(rel, ignore_patterns):
         return True
 
     if _matches_user_ignored_path(rel, ignored_paths):
