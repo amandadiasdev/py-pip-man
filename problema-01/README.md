@@ -20,7 +20,6 @@
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
-  - [Running the tool](#running-the-tool)
 - [Usage](#usage)
   - [Graphical Interface (GUI)](#graphical-interface-gui)
   - [Command Line Interface (CLI)](#command-line-interface-cli)
@@ -56,7 +55,7 @@ Given a Python project directory (or a single dependency/source file), PyPipMan:
 | ❌ Missing dependencies | Modules imported but absent from any config file |
 | 🗑️ Unused dependencies | Declared packages not referenced anywhere in the source code |
 | 🕰️ Outdated dependencies | Packages with a newer version available on PyPI |
-| 🖥️ GUI Dashboard | Interactive Tkinter dashboard with charts and filters |
+| 🖥️ GUI Dashboard | Interactive Tkinter dashboard with charts, filters, and light/dark themes |
 | 📄 PDF Report | Full PDF report with summary and dependency table |
 | 📊 CSV Export | Flat CSV export for tracking dependencies over time |
 | 🔗 Dependency Graph | NetworkX graph of file → module relationships |
@@ -205,26 +204,42 @@ Located in `core/output/output_manager.py`.
 
 ### GUI
 
-Located in `gui/`.
+Located in `gui/`. The GUI is split into focused modules so that layout, styling, state, and side-effect actions each live in their own file.
 
 | File | Description |
 |---|---|
-| `dashboard.py` | Main Tkinter dashboard. Manages global UI state, metric cards, filter buttons, dependency table, and chart view |
-| `report_pdf.py` | ReportLab PDF generator. Produces a formatted report with header, summary counters, dependency table, and graph info |
+| `dashboard.py` | Entry point. Initializes the Tkinter root window and starts the main loop |
+| `components.py` | Layout builders for the header, upload card, metric cards, filter tabs, and table |
+| `constants.py` | Colors, fonts, and theme definitions (dark and light, selected via `PYPIPMAN_THEME`) |
+| `state.py` | Centralized state dict holding references to widgets and current analysis data |
+| `ttk_style.py` | Styling for ttk widgets (Treeview heading, scrollbar) |
+| `services.py` | Data shaping: turns analysis results into table rows and counters |
+| `file_utils.py` | Cross-platform helpers to open files with the system default application |
+| `report_pdf.py` | ReportLab PDF generator with header, summary counters, table, and graph info |
+| `actions/` | Side-effect functions triggered by buttons (analysis, filtering, exports, charts) |
+
+The `actions/` sub-package contains:
+
+| File | Description |
+|---|---|
+| `analysis_actions.py` | `analyze_file_action`, `analyze_project_action`, `run_analysis`, `process_analysis_result` |
+| `view_actions.py` | `update_metrics`, `update_filter_labels`, `fill_table`, `apply_filter`, `update_path_label` |
+| `chart_actions.py` | `update_chart` — renders a matplotlib horizontal bar chart inside the dashboard |
+| `export_actions.py` | `export_csv`, `export_report` (PDF) — open save dialogs and write to disk |
 
 The dashboard uses a **centralized state dict** pattern. All UI components read from and write to `state`, which avoids passing widget references between functions.
 
-Key dashboard functions:
+Key entry points:
 
-| Function | Description |
-|---|---|
-| `start_gui()` | Initializes and runs the Tkinter main loop |
-| `run_analysis()` | Calls `analyze_file` or `analyze_project` and feeds results into the UI |
-| `process_analysis_result(...)` | Updates state, metrics, table rows, and labels after analysis |
-| `apply_filter(key)` | Switches between dependency categories (all, ghost, zombie, etc.) |
-| `export_csv()` | Opens a save dialog and writes the current rows to CSV |
-| `export_report()` | Opens a save dialog and calls `generate_pdf_report` |
-| `update_chart()` | Renders a matplotlib horizontal bar chart inside the dashboard |
+| Function | Location | Description |
+|---|---|---|
+| `start_gui()` | `dashboard.py` | Initializes and runs the Tkinter main loop |
+| `run_analysis()` | `actions/analysis_actions.py` | Calls `analyze_file` or `analyze_project` and feeds results into the UI |
+| `process_analysis_result(...)` | `actions/analysis_actions.py` | Updates state, metrics, table rows, and labels after analysis |
+| `apply_filter(key)` | `actions/view_actions.py` | Switches between dependency categories (all, ghost, zombie, etc.) |
+| `export_csv()` | `actions/export_actions.py` | Opens a save dialog and writes the current rows to CSV |
+| `export_report()` | `actions/export_actions.py` | Opens a save dialog and generates a PDF via `report_pdf.py` |
+| `update_chart()` | `actions/chart_actions.py` | Renders a matplotlib horizontal bar chart inside the dashboard |
 
 ---
 
@@ -232,7 +247,7 @@ Key dashboard functions:
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.12 or higher
 - [`uv`](https://docs.astral.sh/uv/) (recommended) or `pip`
 
 ### Installation
@@ -280,6 +295,12 @@ Launch the full graphical dashboard:
 
 ```bash
 python -m py_pip_man gui
+
+# Light theme
+PYPIPMAN_THEME=light python -m py_pip_man gui
+
+# Dark theme (default)
+PYPIPMAN_THEME=dark python -m py_pip_man gui
 ```
 
 **Steps inside the GUI:**
@@ -459,12 +480,23 @@ py_pip_man/
 │           ├── py_parser.py            # .py file AST parser
 │           ├── program_structure.py    # AST → NetworkX graph bridge
 │           ├── handlers.py             # AST node handlers and DISPATCH table
-│           └── utils.py               # Token validation and AST helpers
+│           └── utils.py                # Token validation and AST helpers
 │
 └── gui/
-    ├── dashboard.py                    # Tkinter graphical dashboard
+    ├── dashboard.py                    # Tkinter entry point (start_gui)
+    ├── components.py                   # Layout builders
+    ├── constants.py                    # Theme constants (dark/light)
+    ├── state.py                        # Centralized UI state dict
+    ├── ttk_style.py                    # ttk widget styling
+    ├── services.py                     # Result-to-rows data shaping
+    ├── file_utils.py                   # Cross-platform file-open helpers
     ├── report_pdf.py                   # ReportLab PDF report generator
-    └── logo.png                        # Application logo
+    ├── logo.png                        # Application logo
+    └── actions/
+        ├── analysis_actions.py         # File/project analysis triggers
+        ├── view_actions.py             # Metrics, labels, table filling
+        ├── chart_actions.py            # Matplotlib bar chart rendering
+        └── export_actions.py           # CSV and PDF export dialogs
 ```
 
 ---
