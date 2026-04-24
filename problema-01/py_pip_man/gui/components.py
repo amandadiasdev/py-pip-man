@@ -252,7 +252,6 @@ def build_metrics_row(parent):
     row2.pack(fill="x", pady=(0, 12))
 
     mapping = [
-        ("val_total", "Total", row1),
         ("val_declared", "Declared", row1),
         ("val_ghost", "Ghost", row1),
         ("val_zombie", "Zombie", row1),
