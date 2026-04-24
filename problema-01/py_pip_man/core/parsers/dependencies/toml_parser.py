@@ -2,27 +2,9 @@
 Lightweight parser for ``pyproject.toml`` dependency sections using pytoml.
 """
 
-from typing import Any, Dict
 import tomllib
-
-
-def _normalize_package_name(name: str) -> str:
-    return name.lower().replace("-", "_")
-
-
-def _empty_observations() -> Dict[str, Any]:
-    return {
-        "modules": set(),
-        "bindings": {},
-        "symbols": {},
-        "imported_items": set(),
-        "aliases": {},
-        "locals": set(),
-        "functions": set(),
-        "classes": set(),
-        "usages": set(),
-    }
-
+from typing import Any, Dict
+from .parser_utils import normalize_package_name, empty_observations
 
 def _extract_version(value: Any) -> str:
     raw = ""
@@ -36,30 +18,27 @@ def _extract_version(value: Any) -> str:
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:
-    observations = _empty_observations()
+    observations = empty_observations()
 
     try:
         data = tomllib.loads(content)
     except Exception:
-        return observations  # fail-safe
+        return observations 
 
     dependencies = {}
 
-    # PEP 621 style: [project]
     project = data.get("project", {})
     if "dependencies" in project:
         for dep in project["dependencies"]:
-            # e.g. "requests>=2.0"
             name = dep.split()[0].split(">=")[0].split("==")[0]
             dependencies[name] = dep
 
-    # Poetry style: [tool.poetry.dependencies]
     poetry_deps = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
 
     dependencies.update(poetry_deps)
 
     for name, value in dependencies.items():
-        norm_name = _normalize_package_name(name)
+        norm_name = normalize_package_name(name)
 
         if norm_name == "python":
             continue
@@ -74,7 +53,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
             "module": norm_name,
             "kind": "dependency",
             "file": filename,
-            "line": None,  # pytoml doesn't preserve line numbers
+            "line": None, 
             "version": version,
         }
 

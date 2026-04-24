@@ -3,27 +3,9 @@ Parser for ``uv.lock`` and ``poetry.lock`` files.
 """
 
 import os
-from typing import Any, Dict
-
 import tomllib
-
-def _normalize_package_name(name: str) -> str:
-    return name.lower().replace("-", "_")
-
-
-def _empty_observations() -> Dict[str, Any]:
-    return {
-        "modules": set(),
-        "bindings": {},
-        "symbols": {},
-        "imported_items": set(),
-        "aliases": {},
-        "locals": set(),
-        "functions": set(),
-        "classes": set(),
-        "usages": set(),
-    }
-
+from typing import Any, Dict
+from .parser_utils import normalize_package_name, empty_observations
 
 def _extract_version(pkg: Dict[str, Any]) -> str | None:
     """
@@ -44,7 +26,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
     - ``uv.lock`` marks the project itself with ``editable`` — those are skipped.
     - ``poetry.lock`` separates packages by category — only ``main`` are kept.
     """
-    observations = _empty_observations()
+    observations = empty_observations()
 
     try:
         data = tomllib.loads(content)
@@ -64,7 +46,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
         if not is_uv and pkg.get("category", "main") == "dev":
             continue
 
-        name = _normalize_package_name(pkg.get("name", "").strip())
+        name = normalize_package_name(pkg.get("name", "").strip())
         if not name:
             continue
 
@@ -76,7 +58,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
             "module": name,
             "kind": "dependency",
             "file": filename,
-            "line": None,  # lock files do not preserve line numbers
+            "line": None, 
             "version": _extract_version(pkg),
         }
 

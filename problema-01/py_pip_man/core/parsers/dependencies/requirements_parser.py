@@ -4,25 +4,7 @@ Parser for ``requirements.txt`` files.
 
 import re
 from typing import Any, Dict
-
-
-def _normalize_package_name(name: str) -> str:
-    return name.lower().replace("-", "_")
-
-
-def _empty_observations() -> Dict[str, Any]:
-    return {
-        "modules": set(),
-        "bindings": {},
-        "symbols": {},
-        "imported_items": set(),
-        "aliases": {},
-        "locals": set(),
-        "functions": set(),
-        "classes": set(),
-        "usages": set(),
-    }
-
+from .parser_utils import normalize_package_name, empty_observations
 
 def _extract_version(line: str) -> str | None:
     match = re.search(r"([><=~!]=?.*)", line)
@@ -32,7 +14,7 @@ def _extract_version(line: str) -> str | None:
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:
-    observations = _empty_observations()
+    observations = empty_observations()
 
     for lineno, raw_line in enumerate(content.splitlines(), start=1):
         line = raw_line.strip()
@@ -47,7 +29,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
         if not match:
             continue
 
-        name = _normalize_package_name(match.group(0))
+        name = normalize_package_name(match.group(0))
         version = _extract_version(line)
 
         observations["modules"].add(name)
