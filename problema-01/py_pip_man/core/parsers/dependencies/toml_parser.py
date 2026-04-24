@@ -32,7 +32,7 @@ def _extract_version(value: Any) -> str:
     elif isinstance(value, dict):
         raw = value.get("version", "")
 
-    return raw.lstrip("><=~!^").strip()
+    return raw.strip()
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:

@@ -9,15 +9,16 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "click>=8.0.0",
-    "networkx>=3.0",
-    "requests>=2.32.5",
-    "prompt-toolkit>=3.0",
-    "reportlab>=4.0",
-    "rich>=13.0",
-    "matplotlib>=3.0",
-    "pandas>=2.0",
-]
+       "click>=8.0.0",
+       "matplotlib>=3.0",
+       "networkx>=3.0",
+       "pandas>=2.0",
+       "pillow>=10.0",      # ← adicionar
+       "prompt-toolkit>=3.0",
+       "reportlab>=4.0",
+       "requests>=2.32.5",
+       "rich>=13.0",
+   ]
 
 [project.scripts]
 py_pip_man = "py_pip_man.cli.base:cli"
@@ -30,5 +31,6 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=9.0.2",
     "pytest-mock>=3.15.1",
+    "pytoml>=0.1.21",
     "ruff>=0.15.10",
 ]

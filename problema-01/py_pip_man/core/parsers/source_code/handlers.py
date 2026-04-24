@@ -37,7 +37,12 @@ def handle_import(node: ast.Import, graph: DiGraph, obs: Dict[str, Any]) -> None
             graph.add_edge(local_name, module)
 
 
-def handle_import_from(node: ast.ImportFrom, graph: DiGraph, obs: Dict[str, Any]) -> None:
+def handle_import_from(
+    node: ast.ImportFrom, graph: DiGraph, obs: Dict[str, Any]
+) -> None:
+    if node.level > 0:
+        return
+
     if node.module is None:
         return
 
@@ -86,7 +91,9 @@ def handle_assign_like(node: ast.AST, graph: DiGraph, obs: Dict[str, Any]) -> No
             obs["locals"].update(collect_target_names(target))
 
 
-def handle_for(node: ast.For | ast.AsyncFor, graph: DiGraph, obs: Dict[str, Any]) -> None:
+def handle_for(
+    node: ast.For | ast.AsyncFor, graph: DiGraph, obs: Dict[str, Any]
+) -> None:
     obs["locals"].update(collect_target_names(node.target))
 
 

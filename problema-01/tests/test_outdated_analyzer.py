@@ -2,7 +2,7 @@
 Tests for package_analyzers.outdated_analyzer.
 
 The outdated_analyzer compares declared dependency versions against the latest
-versions available on PyPI and flags packages where a newer release exists.
+versions available on PyPI and returns a status entry for each dependency.
 
 It calls get_latest_version (from api_wrapper) for each dependency. Since that
 function makes HTTP requests, all tests mock it to avoid network calls and to
@@ -11,19 +11,28 @@ control exactly what PyPI "returns" in each scenario.
 The analyze function receives a list of dicts with the structure:
     [{"name": "<package>", "version": "<installed_version>"}, ...]
 
-It returns a list of dicts for each outdated package:
-    [{"name": ..., "installed_version": ..., "latest_version": ...}, ...]
+It returns a list of dicts with the status of each dependency:
+    [
+        {
+            "name": ...,
+            "installed_version": ...,
+            "latest_version": ...,
+            "status": "outdated" | "up_to_date",
+        },
+        ...
+    ]
 
 Test coverage:
     - Empty input produces empty output.
-    - Package with no newer version is not flagged.
-    - Package with a newer version is flagged with correct fields.
-    - Multiple packages: only outdated ones are returned.
-    - Package where get_latest_version returns empty string is not flagged.
-    - Package where version is None (undeclared) is still compared correctly.
+    - Up-to-date packages are returned with status "up_to_date".
+    - Outdated packages are returned with status "outdated".
+    - Output dicts contain exactly the expected keys (including "status").
+    - Mixed input returns one entry per package with the correct status.
+    - All outdated packages are returned with status "outdated".
+    - Package where get_latest_version returns empty string is omitted.
+    - Package where version is None is still compared (treated as outdated).
     - Package where name is None does not raise.
-    - All packages outdated: all are returned.
-    - Output dict contains exactly the expected keys and values.
+    - Missing name/version keys do not raise.
 """
 
 from unittest.mock import patch
@@ -36,39 +45,47 @@ MOCK_TARGET = (
 
 
 def test_empty_input_returns_empty_list():
-    """No dependencies produces no outdated results."""
+    """No dependencies produces no results."""
     result = analyze([])
 
     assert result == []
 
 
-def test_up_to_date_package_is_not_flagged():
+def test_up_to_date_package_is_flagged_as_up_to_date():
     with patch(MOCK_TARGET, return_value="2.31.0"):
         result = analyze([{"name": "requests", "version": "2.31.0"}])
 
-    assert result == []
+    assert len(result) == 1
+    assert result[0]["status"] == "up_to_date"
+    assert result[0]["name"] == "requests"
+    assert result[0]["installed_version"] == "2.31.0"
+    assert result[0]["latest_version"] == "2.31.0"
 
 
-def test_outdated_package_is_flagged():
+def test_outdated_package_is_flagged_as_outdated():
     with patch(MOCK_TARGET, return_value="2.31.0"):
         result = analyze([{"name": "requests", "version": "2.28.0"}])
 
     assert len(result) == 1
+    assert result[0]["status"] == "outdated"
     assert result[0]["name"] == "requests"
     assert result[0]["installed_version"] == "2.28.0"
     assert result[0]["latest_version"] == "2.31.0"
 
 
-def test_outdated_package_output_has_correct_keys():
+def test_output_dict_has_correct_keys():
     with patch(MOCK_TARGET, return_value="3.0.0"):
         result = analyze([{"name": "flask", "version": "2.0.0"}])
 
-    assert set(result[0].keys()) == {"name", "installed_version", "latest_version"}
+    assert set(result[0].keys()) == {
+        "name",
+        "installed_version",
+        "latest_version",
+        "status",
+    }
 
 
-
-def test_only_outdated_packages_are_returned():
-
+def test_returns_both_outdated_and_up_to_date_packages():
     def fake_latest(name):
         return {"requests": "2.31.0", "click": "8.1.7"}[name]
 
@@ -80,8 +97,11 @@ def test_only_outdated_packages_are_returned():
     with patch(MOCK_TARGET, side_effect=fake_latest):
         result = analyze(deps)
 
-    assert len(result) == 1
-    assert result[0]["name"] == "requests"
+    by_name = {item["name"]: item for item in result}
+
+    assert len(result) == 2
+    assert by_name["requests"]["status"] == "outdated"
+    assert by_name["click"]["status"] == "up_to_date"
 
 
 def test_all_outdated_packages_are_returned():
@@ -96,17 +116,18 @@ def test_all_outdated_packages_are_returned():
     with patch(MOCK_TARGET, side_effect=fake_latest):
         result = analyze(deps)
 
-    names = {item["name"] for item in result}
-    assert names == {"requests", "flask"}
+    statuses = {item["name"]: item["status"] for item in result}
+
+    assert statuses == {"requests": "outdated", "flask": "outdated"}
 
 
-
-def test_package_with_empty_latest_is_not_flagged():
+def test_package_with_empty_latest_is_omitted():
+    """Packages whose latest version cannot be retrieved are skipped entirely."""
     with patch(MOCK_TARGET, return_value=""):
         result = analyze([{"name": "unknown-pkg", "version": "1.0.0"}])
 
     assert result == []
-    
+
 
 def test_package_with_none_version_is_compared():
     with patch(MOCK_TARGET, return_value="2.31.0"):
@@ -114,6 +135,7 @@ def test_package_with_none_version_is_compared():
 
     assert len(result) == 1
     assert result[0]["installed_version"] is None
+    assert result[0]["status"] == "outdated"
 
 
 def test_package_with_none_name_does_not_raise():
@@ -136,3 +158,4 @@ def test_package_missing_version_key_does_not_raise():
 
     assert len(result) == 1
     assert result[0]["installed_version"] is None
+    assert result[0]["status"] == "outdated"

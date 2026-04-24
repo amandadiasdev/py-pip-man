@@ -25,6 +25,7 @@ DEPENDENCY_TYPES = [
     ("zombie_dependencies", "zombie", "Zombie"),
     ("missing_dependencies", "missing", "Missing"),
     ("unused_dependencies", "unused", "Unused"),
+    ("outdated_dependencies", "outdated", "Outdated"),
 ]
 
 
