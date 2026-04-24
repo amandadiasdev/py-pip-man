@@ -50,6 +50,7 @@ def analyze(observations: Dict[str, Any], root: str = "") -> Dict[str, Any]:
             if (
                 local_name not in observations["usages"]
                 and local_name not in resolved_usage
+                and module not in resolved_usage
             ):
                 zombie.add(module)
         elif kind == "imported_item":
@@ -68,16 +69,22 @@ def analyze(observations: Dict[str, Any], root: str = "") -> Dict[str, Any]:
     symbols = observations.get("symbols", {})
 
     if root:
-        zombie = {m for m in zombie if not _is_local_module(m, root)}
-        zombie = {
-            m
-            for m in zombie
-            if not any(
-                sym.get("file", "").endswith("__init__.py")
-                for sym in symbols.values()
-                if sym.get("name") == m or sym.get("module") == m
-            )
+        # Build a mapping: local_name -> origin module (for imported_items)
+        imported_item_origin: Dict[str, str] = {
+            local_name: module
+            for local_name, (module, kind) in observations["bindings"].items()
+            if kind == "imported_item"
         }
+
+        def _is_local(name: str) -> bool:
+            if _is_local_module(name, root):
+                return True
+            origin = imported_item_origin.get(name)
+            if origin and _is_local_module(origin, root):
+                return True
+            return False
+
+        zombie = {m for m in zombie if not _is_local(m)}
 
     items = []
 

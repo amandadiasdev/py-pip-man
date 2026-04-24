@@ -13,6 +13,7 @@ from py_pip_man.config import (
     DEFAULT_IGNORED_FILES,
     SUPPORTED_PY_EXTENSIONS,
     SUPPORTED_REQ_FILES,
+    PACKAGE_IMPORT_ALIASES,
 )
 
 from py_pip_man.core.parsers.source_code.py_parser import (
@@ -226,9 +227,11 @@ def _is_local_module(module: str, root: str) -> bool:
     root_basename = os.path.basename(root.rstrip("/\\"))
     if parts[0] == root_basename:
         path_without_root_name = os.path.join(root, *parts[1:])
-        if os.path.isdir(path_without_root_name) or os.path.isfile(path_without_root_name + ".py"):
+        if os.path.isdir(path_without_root_name) or os.path.isfile(
+            path_without_root_name + ".py"
+        ):
             return True
-    
+
     return False
 
 
@@ -314,6 +317,14 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
     raise ValueError(f"Unsupported file: {filename}")
 
 
+def _resolve_import_name(declared_name: str) -> str:
+    """
+    Translate a declared package name into its import name.
+    Example: 'pillow' -> 'pil' (because users write `from PIL import ...`).
+    """
+    return PACKAGE_IMPORT_ALIASES.get(declared_name, declared_name)
+
+
 def analyze_project(
     root: str,
     ignored_paths: Optional[List[str]] = None,
@@ -330,13 +341,11 @@ def analyze_project(
         ["tests", "docs", ".venv", "src/legacy"]
     """
     ignored_paths_set: Set[str] = {
-        _normalize_path(path)
-        for path in (ignored_paths or [])
-        if str(path).strip()
+        _normalize_path(path) for path in (ignored_paths or []) if str(path).strip()
     }
 
     py_files, req_files = _iter_project_files(root, ignored_paths_set)
-    
+
     global_graph = DiGraph()
     merged_obs = _empty_observations()
 
@@ -368,10 +377,11 @@ def analyze_project(
         declared_symbols.update(obs.get("symbols", {}))
 
     used_modules = {
-        m
+        m.lower()
         for m in merged_obs["modules"]
         if not _is_stdlib(m) and not _is_local_module(m, root)
     }
+    declared_import_names = {_resolve_import_name(name) for name in declared_symbols}
 
     result: Dict[str, Any] = {
         "ghost_dependencies": _normalize_result(
@@ -379,7 +389,7 @@ def analyze_project(
             "ghost",
         ),
         "zombie_dependencies": _normalize_result(
-            import_zombie.analyze(merged_obs),
+            import_zombie.analyze(merged_obs, root=root),
             "zombie",
         ),
         "declared_dependencies": {
@@ -396,7 +406,7 @@ def analyze_project(
                     "version": None,
                     "kind": "module",
                 }
-                for m in sorted(used_modules - req_modules)
+                for m in sorted(used_modules - declared_import_names)
             ],
         },
         "unused_dependencies": {
@@ -404,7 +414,7 @@ def analyze_project(
             "items": [
                 declared_symbols[name]
                 for name in declared_symbols
-                if name not in used_modules
+                if _resolve_import_name(name) not in used_modules
             ],
         },
         "outdated_dependencies": {
@@ -432,14 +442,16 @@ def analyze_project(
     result = enrich_with_metrics(result)
     return global_graph, result
 
+
 _ENRICHABLE_CATEGORIES = {
     "declared_dependencies",
     "unused_dependencies",
     "outdated_dependencies",
-    "ghost_dependencies", 
-    "zombie_dependencies", 
+    "ghost_dependencies",
+    "zombie_dependencies",
     "missing_dependencies",
 }
+
 
 def enrich_with_metrics(result: dict) -> dict:
     for category_key, category in result.items():

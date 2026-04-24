@@ -60,7 +60,6 @@ from py_pip_man.core.output.output_manager import (
     EXPORT_FORMATS
 )
 
-
 @pytest.fixture
 def sample_result():
     """Minimal analysis result with two sections, each containing one item."""
