@@ -174,12 +174,16 @@ def get_dependency_metrics(package_name: str, version: str | None = None) -> Dic
     )
 
     age_days = 0
+    age_hours = 0
     if upload_time_str:
         dt = datetime.fromisoformat(upload_time_str.replace("Z", "+00:00"))
-        age_days = (datetime.now(dt.tzinfo) - dt).days
+        delta = datetime.now(dt.tzinfo) - dt
+        age_days = delta.days
+        age_hours = int(delta.total_seconds() // 3600)
 
     return {
         "size_kb": size_kb,
         "age_days": age_days,
+        "age_hours": age_hours,
         "upload_time": upload_time_str,
     }

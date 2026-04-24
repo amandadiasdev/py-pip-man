@@ -197,7 +197,7 @@ def draw_pdf_table(pdf, width, height, y, rows, logo_path):
         pdf.drawString(105 * mm, y, status)
         pdf.drawString(145 * mm, y, size)
         pdf.drawString(175 * mm, y, age)
-        
+
         y -= row_height
 
     return y
@@ -279,6 +279,7 @@ def generate_pdf_report(pdf_path, logo_path, report_data):
         f"Zombie: {counters.get('zombie', 0)}",
         f"Missing: {counters.get('missing', 0)}",
         f"Unused: {counters.get('unused', 0)}",
+        f"Outdated: {counters.get('outdated', 0)}",
     ]
 
     for line in summary:
