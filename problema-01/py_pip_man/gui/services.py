@@ -2,21 +2,6 @@ from py_pip_man.gui.constants import DEPENDENCY_TYPES
 
 
 def get_items(result, key):
-    """
-    Returns a list of items from a given category of the analysis result.
-
-    Handles different return formats from the coordinator:
-    - Dicts in the format: {"key": {"items": [...]}}
-    - Direct lists: {"key": [...]}
-    - Key variations with "_" or "-"
-
-    Parameters:
-        result (dict): Dictionary returned by the coordinator.
-        key (str): Name of the category to extract.
-
-    Returns:
-        list: List of items from the category, or empty list if not found.
-    """
     block = result.get(key)
 
     if block is None:
@@ -27,13 +12,21 @@ def get_items(result, key):
 
     if isinstance(block, dict):
         items = block.get("items", [])
-        if isinstance(items, list):
-            return items
+        if not isinstance(items, list):
+            items = []
+    elif isinstance(block, list):
+        items = block
+    else:
+        items = []
 
-    if isinstance(block, list):
-        return block
+    if key == "outdated_dependencies":
+        items = [
+            item
+            for item in items
+            if isinstance(item, dict) and item.get("status") == "outdated"
+        ]
 
-    return []
+    return items
 
 
 def extract_item_name(item):

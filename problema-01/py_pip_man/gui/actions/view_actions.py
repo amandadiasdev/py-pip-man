@@ -43,7 +43,6 @@ def update_filter_labels():
     for _, status, label in DEPENDENCY_TYPES:
         labels[status] = f"{label} ({counters[status]})"
 
-    labels["outdated"] = "Outdated"
     labels["charts"] = "Charts"
 
     for key, button in state["filter_buttons"].items():
@@ -67,7 +66,17 @@ def fill_table():
     filtered_rows = filter_rows(state["table_rows"], state["active_filter"])
 
     for row in filtered_rows:
-        tree.insert("", "end", values=(row["name"], row["status"].upper(), row["size_kb"], row["age_days"]), tags=("r",))
+        tree.insert(
+            "",
+            "end",
+            values=(
+                row["name"],
+                row["status"].upper(),
+                row["size_kb"],
+                row["age_days"],
+            ),
+            tags=("r",),
+        )
 
 
 def apply_filter(key: str):
