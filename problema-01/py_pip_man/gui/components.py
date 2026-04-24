@@ -133,7 +133,7 @@ def build_upload_card(parent):
         highlightbackground=BORDER,
         highlightthickness=1,
         bd=0,
-        height=220,
+        height=270,
     )
     card.pack(fill="x", pady=(0, 10))
     card.pack_propagate(False)
@@ -210,7 +210,7 @@ def build_upload_card(parent):
         run_analysis,
     )
     state["btn_analyze"].config(state="disabled")
-    state["btn_analyze"].pack(pady=(2, 8))
+    state["btn_analyze"].pack(pady=(6, 8))
 
 
 def build_metric_card(parent, title):
