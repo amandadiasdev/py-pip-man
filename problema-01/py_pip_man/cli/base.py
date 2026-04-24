@@ -4,9 +4,7 @@ Command-Line Interface for py_pip_man.
 
 import os
 import sys
-
 import click
-
 from py_pip_man.cli.tui import main_menu
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from py_pip_man.cli.utils import (
@@ -15,20 +13,15 @@ from py_pip_man.cli.utils import (
     bold,
     cyan,
     red,
-    green,
     dim,
     section,
-    bullet_list,
 )
 
 ""
 from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.gui.dashboard import start_gui
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
-
 
 def _extract_items(result_section):
     """
@@ -43,10 +36,8 @@ def _extract_items(result_section):
     return result_section or []
 
 
-# ---------------------------------------------------------------------------
+# 
 # Root group
-# ---------------------------------------------------------------------------
-
 
 @click.group()
 @click.version_option(package_name="py_pip_man", prog_name="py_pip_man")
@@ -56,10 +47,7 @@ def cli() -> None:
     """
 
 
-# ---------------------------------------------------------------------------
 # analyze command
-# ---------------------------------------------------------------------------
-
 
 @cli.command("analyze")
 @click.argument("path", type=click.Path(exists=True))
@@ -95,10 +83,7 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
             click.echo(f"  {cyan(src)}  →  {dst}")
 
 
-# ---------------------------------------------------------------------------
 # check command
-# ---------------------------------------------------------------------------
-
 
 @cli.command("check")
 @click.argument("path", type=click.Path(exists=True, file_okay=False, dir_okay=True))
@@ -133,9 +118,8 @@ def check_cmd(path: str, show_graph: bool, output: str) -> None:
         sys.exit(1)
 
 
-# ---------------------------------------------------------------------------
 # iterative menu
-# ---------------------------------------------------------------------------
+
 @cli.command("menu")
 def menu_cmd() -> None:
     """
@@ -144,10 +128,7 @@ def menu_cmd() -> None:
     main_menu()
 
 
-# ---------------------------------------------------------------------------
 # graph command
-# ---------------------------------------------------------------------------
-
 
 @cli.command("graph")
 @click.argument("path", type=click.Path(exists=True))

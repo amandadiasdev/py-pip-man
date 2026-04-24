@@ -54,7 +54,8 @@ def fill_table():
     Populates the table with rows based on the active filter.
 
     Clears existing rows from the Treeview and inserts only the rows
-    that match the current filter selection.
+    that match the current filter selection. When an analysis has been
+    run but produced no rows, inserts a single empty-state row.
     """
     tree = state["tree"]
     if tree is None:
@@ -64,6 +65,15 @@ def fill_table():
         tree.delete(item)
 
     filtered_rows = filter_rows(state["table_rows"], state["active_filter"])
+
+    if not filtered_rows and state["result"]:
+        tree.insert(
+            "",
+            "end",
+            values=("✓ No issues found", "", "", ""),
+            tags=("empty",),
+        )
+        return
 
     for row in filtered_rows:
         tree.insert(

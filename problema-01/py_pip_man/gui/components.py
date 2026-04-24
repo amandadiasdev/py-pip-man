@@ -30,16 +30,6 @@ except ModuleNotFoundError:
     Image = None
     ImageTk = None
 
-"""
-GUI layout builder for the pypipman interface.
-
-Assembles all visual sections of the main window: header, upload card,
-metrics strip, filter tabs, and the dependency table. Each `build_*`
-function receives a Tkinter parent widget and appends its section to it.
-Stateful widgets (labels, buttons, tree) are stored in `state` so that
-action modules can update them after analysis runs.
-"""
-
 
 def add_button_hover(button, normal_bg, hover_bg):
     def on_enter(event):
@@ -305,6 +295,8 @@ def build_filters(parent):
             font=("FONT", 12),
             padx=14,
             pady=8,
+            highlightbackground=BORDER,
+            highlightthickness=1,
             command=lambda c=key: apply_filter(c),
         )
         button.pack(side="left", padx=6)
@@ -375,6 +367,12 @@ def build_table_section(parent):
         state["tree"].column(col, width=widths[col], anchor="center")
 
     state["tree"].tag_configure("r", background=BG, foreground=T_MAIN)
+    state["tree"].tag_configure(
+        "empty",
+        background=BG,
+        foreground=T_MID,
+        font=("FONT", 16, "bold"),
+    )
 
     scrollbar = ttk.Scrollbar(
         inner,

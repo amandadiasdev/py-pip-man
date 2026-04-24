@@ -1,6 +1,15 @@
 from tkinter import ttk
 
-from py_pip_man.gui.constants import BG, T_MAIN, T_MID, T_TITLE, FONT
+from py_pip_man.gui.constants import (
+    BG,
+    HDR_BG,
+    HDR_T_MID,
+    TAB_ON,
+    T_MAIN,
+    T_MID,
+    T_TITLE,
+    FONT,
+)
 
 def configure_style():
     """
@@ -25,8 +34,8 @@ def configure_style():
 
     style.configure(
         "T.Treeview.Heading",
-        background="#11264A",
-        foreground=T_MID,
+        background=HDR_BG,
+        foreground=HDR_T_MID,
         font=(FONT, 10, "bold"),
         relief="flat",
         borderwidth=0,
@@ -34,7 +43,7 @@ def configure_style():
 
     style.map(
         "T.Treeview",
-        background=[("selected", "#243A69")],
+        background=[("selected", TAB_ON)],
         foreground=[("selected", T_TITLE)],
     )
 
