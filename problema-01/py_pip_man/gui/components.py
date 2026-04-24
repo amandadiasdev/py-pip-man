@@ -30,6 +30,16 @@ except ModuleNotFoundError:
     Image = None
     ImageTk = None
 
+"""
+GUI layout builder for the pypipman interface.
+
+Assembles all visual sections of the main window: header, upload card,
+metrics strip, filter tabs, and the dependency table. Each `build_*`
+function receives a Tkinter parent widget and appends its section to it.
+Stateful widgets (labels, buttons, tree) are stored in `state` so that
+action modules can update them after analysis runs.
+"""
+
 
 def add_button_hover(button, normal_bg, hover_bg):
     def on_enter(event):
@@ -123,9 +133,9 @@ def build_upload_card(parent):
         highlightbackground=BORDER,
         highlightthickness=1,
         bd=0,
-        height=320,
+        height=220,
     )
-    card.pack(fill="x", pady=(0, 22))
+    card.pack(fill="x", pady=(0, 10))
     card.pack_propagate(False)
 
     tk.Label(
@@ -134,7 +144,7 @@ def build_upload_card(parent):
         bg=CARD,
         fg=T_TITLE,
         font=("FONT", 15, "bold"),
-    ).pack(pady=(18, 10))
+    ).pack(pady=(8, 4))
 
     state["lbl_file"] = tk.Label(
         card,
@@ -143,10 +153,10 @@ def build_upload_card(parent):
         fg=T_MID,
         font=("FONT", 10),
     )
-    state["lbl_file"].pack(pady=(0, 18))
+    state["lbl_file"].pack(pady=(0, 6))
 
     buttons = tk.Frame(card, bg=CARD)
-    buttons.pack(pady=(0, 16))
+    buttons.pack(pady=(0, 6))
 
     build_standard_button(
         buttons,
@@ -161,7 +171,7 @@ def build_upload_card(parent):
     ).pack(side="left", padx=10)
 
     ignore_frame = tk.Frame(card, bg=CARD)
-    ignore_frame.pack(pady=(4, 14))
+    ignore_frame.pack(pady=(2, 4))
 
     tk.Label(
         ignore_frame,
@@ -169,7 +179,7 @@ def build_upload_card(parent):
         bg=CARD,
         fg=T_MID,
         font=("FONT", 10),
-    ).pack(pady=(0, 6))
+    ).pack(pady=(0, 4))
 
     entry_box = tk.Frame(
         ignore_frame,
@@ -200,7 +210,7 @@ def build_upload_card(parent):
         run_analysis,
     )
     state["btn_analyze"].config(state="disabled")
-    state["btn_analyze"].pack(pady=(6, 18))
+    state["btn_analyze"].pack(pady=(2, 8))
 
 
 def build_metric_card(parent, title):
@@ -210,13 +220,13 @@ def build_metric_card(parent, title):
         highlightbackground=BORDER,
         highlightthickness=1,
         bd=0,
-        height=90,
+        height=50,
     )
     card.pack(side="left", expand=True, fill="x", padx=6)
     card.pack_propagate(False)
 
     inner = tk.Frame(card, bg=CARD)
-    inner.pack(fill="both", expand=True, padx=14, pady=10)
+    inner.pack(fill="both", expand=True, padx=10, pady=4)
 
     left = tk.Frame(inner, bg=CARD)
     left.pack(side="left", fill="both", expand=True)
@@ -226,8 +236,8 @@ def build_metric_card(parent, title):
         text=title,
         bg=CARD,
         fg=T_MAIN,
-        font=("FONT", 11),
-    ).pack(anchor="w", pady=(14, 0))
+        font=("FONT", 10),
+    ).pack(anchor="w", pady=(6, 0))
 
     right = tk.Frame(inner, bg=CARD)
     right.pack(side="right", fill="y")
@@ -237,30 +247,27 @@ def build_metric_card(parent, title):
         text="0",
         bg=CARD,
         fg=T_TITLE,
-        font=("FONT", 24, "bold"),
+        font=("FONT", 16, "bold"),
     )
-    number.pack(anchor="e", pady=(10, 0))
+    number.pack(anchor="e", pady=(4, 0))
 
     return number
 
 
 def build_metrics_row(parent):
-    row1 = tk.Frame(parent, bg=BG)
-    row1.pack(fill="x", pady=(8, 12))
-
-    row2 = tk.Frame(parent, bg=BG)
-    row2.pack(fill="x", pady=(0, 12))
+    row = tk.Frame(parent, bg=BG)
+    row.pack(fill="x", pady=(4, 8))
 
     mapping = [
-        ("val_declared", "Declared", row1),
-        ("val_ghost", "Ghost", row1),
-        ("val_zombie", "Zombie", row1),
-        ("val_missing", "Missing", row2),
-        ("val_unused", "Unused", row2),
+        ("val_declared", "Declared"),
+        ("val_ghost", "Ghost"),
+        ("val_zombie", "Zombie"),
+        ("val_missing", "Missing"),
+        ("val_unused", "Unused"),
     ]
 
-    for key, label, parent_row in mapping:
-        state[key] = build_metric_card(parent_row, label)
+    for key, label in mapping:
+        state[key] = build_metric_card(row, label)
 
 
 def build_filters(parent):
@@ -392,7 +399,7 @@ def build_interface():
     build_header(wrapper)
 
     body = tk.Frame(wrapper, bg=BG)
-    body.pack(fill="both", expand=True, padx=20, pady=14)
+    body.pack(fill="both", expand=True, padx=20, pady=6)
 
     build_upload_card(body)
     build_metrics_row(body)
