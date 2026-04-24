@@ -22,7 +22,6 @@ def extract_zip(zip_path: str, target_dir: str) -> str:
     if not zipfile.is_zipfile(zip_path):
         raise ValueError(f"Not a valid ZIP file: {zip_path}")
 
-    # Ensure target directory exists before extraction
     if not os.path.exists(target_dir):
         os.makedirs(target_dir)
 
@@ -49,12 +48,10 @@ def resolve_project_root(target_dir: str) -> str:
         return target_dir
 
     entries = os.listdir(target_dir)
-    
-    # Check if it's a "wrapped" project (only one entry and it's a directory)
+
     if len(entries) == 1:
         inner_folder = os.path.join(target_dir, entries[0])
         if os.path.isdir(inner_folder):
             return inner_folder
 
-    if len(entries) == 1 and os.path.isdir(inner_folder):
-        return target_dir
+    return target_dir 
