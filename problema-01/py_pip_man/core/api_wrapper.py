@@ -63,7 +63,7 @@ def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
     except Exception as e:
         print(f"[API ERROR] An unexpected error occurred: {e}")
 
-        return {}
+    return {}
 
 
 def get_info(package_name: str, version: str | None = None) -> dict:

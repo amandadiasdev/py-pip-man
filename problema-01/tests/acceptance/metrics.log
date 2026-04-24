@@ -73,3 +73,33 @@ analyze /tmp/pytest-of-amanda/pytest-9/test_analyze_can_identify_zomb0/main.py|1
 analyze /tmp/pytest-of-amanda/pytest-9/test_analyze_can_identify_ghos0/main.py|1.151|0.3
 analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt|19.496|0.3
 analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt --output /tmp/pytest-of-amanda/pytest-9/test_analyze_can_export_report0/report.csv|4.862|0.3
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|18.803|0.06
+check /tmp/pytest-of-amanda/pytest-0/test_developer_can_ignore_conf0|2.751|0.06
+check /tmp/pytest-of-amanda/pytest-0/test_developer_can_identify_zo0|4.526|0.06
+check /tmp/pytest-of-amanda/pytest-0/test_developer_can_identify_gh0|3.022|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|9.783|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject --output /tmp/pytest-of-amanda/pytest-0/test_developer_can_export_repo0/report.csv|6.264|0.06
+analyze /tmp/pytest-of-amanda/pytest-0/test_analyze_can_identify_zomb0/main.py|2.58|0.06
+analyze /tmp/pytest-of-amanda/pytest-0/test_analyze_can_identify_ghos0/main.py|1.16|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt|6.829|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt --output /tmp/pytest-of-amanda/pytest-0/test_analyze_can_export_report0/report.csv|6.529|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|44.337|0.06
+check /tmp/pytest-of-amanda/pytest-1/test_developer_can_ignore_conf0|3.008|0.06
+check /tmp/pytest-of-amanda/pytest-1/test_developer_can_identify_zo0|7.174|0.06
+check /tmp/pytest-of-amanda/pytest-1/test_developer_can_identify_gh0|4.832|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|22.486|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject --output /tmp/pytest-of-amanda/pytest-1/test_developer_can_export_repo0/report.csv|29.181|0.06
+analyze /tmp/pytest-of-amanda/pytest-1/test_analyze_can_identify_zomb0/main.py|4.863|0.06
+analyze /tmp/pytest-of-amanda/pytest-1/test_analyze_can_identify_ghos0/main.py|1.326|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt|16.531|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt --output /tmp/pytest-of-amanda/pytest-1/test_analyze_can_export_report0/report.csv|14.8|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|8.214|0.06
+check /tmp/pytest-of-amanda/pytest-2/test_developer_can_ignore_conf0|1.757|0.06
+check /tmp/pytest-of-amanda/pytest-2/test_developer_can_identify_zo0|2.891|0.06
+check /tmp/pytest-of-amanda/pytest-2/test_developer_can_identify_gh0|1.932|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject|6.546|0.06
+check /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject --output /tmp/pytest-of-amanda/pytest-2/test_developer_can_export_repo0/report.csv|5.308|0.06
+analyze /tmp/pytest-of-amanda/pytest-2/test_analyze_can_identify_zomb0/main.py|1.958|0.06
+analyze /tmp/pytest-of-amanda/pytest-2/test_analyze_can_identify_ghos0/main.py|1.063|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt|5.789|0.06
+analyze /home/amanda/Documents/Graduacao/Unipampa/3_semestre/RP-III/grupo-01/problema-01/tests/acceptance/fixtures/FakeProject/requirements.txt --output /tmp/pytest-of-amanda/pytest-2/test_analyze_can_export_report0/report.csv|4.466|0.06

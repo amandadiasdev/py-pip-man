@@ -38,7 +38,7 @@ Test coverage:
         - Each row has a "type" column matching its section type.
         - Empty sections produce no rows but no error.
         - Result with no items at all produces no CSV file.
-        - Return value is the base filepath (without .csv extension).
+        - Return value is the filepath that was written (with .csv extension).
 
     export_results:
         - format_type="json" delegates to save_json_report.
@@ -115,7 +115,6 @@ def test_save_json_report_empty_dict(tmp_path):
     assert loaded == {}
 
 
-
 def test_save_multiple_csv_reports_creates_one_file_per_section(
     tmp_path, sample_result
 ):
@@ -158,7 +157,6 @@ def test_save_multiple_csv_reports_returns_base_filepath(tmp_path, sample_result
     returned = save_multiple_csv_reports(sample_result, base)
 
     assert returned == base
-
 
 
 def test_save_csv_report_creates_file(tmp_path, sample_result):
@@ -212,13 +210,12 @@ def test_save_csv_report_empty_sections_produce_no_rows(tmp_path, empty_result):
     assert not (tmp_path / "report.csv").exists()
 
 
-def test_save_csv_report_returns_base_filepath(tmp_path, sample_result):
-    """Return value is the base filepath without the .csv extension."""
+def test_save_csv_report_returns_written_filepath(tmp_path, sample_result):
+    """Return value is the filepath of the written file (with .csv extension)."""
     base = str(tmp_path / "report")
     returned = save_csv_report(sample_result, base)
 
-    assert returned == base
-
+    assert returned == base + ".csv"
 
 
 def test_export_results_json_creates_json_file(tmp_path, sample_result):

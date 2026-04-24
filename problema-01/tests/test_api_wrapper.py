@@ -20,7 +20,6 @@ from py_pip_man.core.api_wrapper import (
     get_attribute,
 )
 
-
 FAKE_PYPI_RESPONSE = {
     "info": {
         "name": "requests",
@@ -43,7 +42,7 @@ PYPI_UNKNOWN_URL = "https://pypi.org/pypi/pacote-inexistente/json"
 def test_make_api_request_returns_dict_on_success(mocker):
     mock_response = mocker.Mock()
     mock_response.json.return_value = FAKE_PYPI_RESPONSE
-    mock_response.raise_for_status.return_value = None
+    mock_response.raise_for_status.return_value = {}
     mocker.patch("requests.get", return_value=mock_response)
 
     result = make_api_request(PYPI_REQUESTS_URL)

@@ -30,5 +30,6 @@ build-backend = "hatchling.build"
 dev = [
     "pytest>=9.0.2",
     "pytest-mock>=3.15.1",
+    "pytoml>=0.1.21",
     "ruff>=0.15.10",
 ]

@@ -47,15 +47,17 @@ def analyze(observations: Dict[str, Any], root: str = "") -> Dict[str, Any]:
 
     for local_name, (module, kind) in observations["bindings"].items():
         if kind == "alias":
-            if local_name not in observations["usages"] and local_name not in resolved_usage:
+            if (
+                local_name not in observations["usages"]
+                and local_name not in resolved_usage
+            ):
                 zombie.add(module)
         elif kind == "imported_item":
             if (
                 local_name not in observations["usages"]
                 and local_name not in observations["functions"]
                 and local_name not in observations["classes"]
-                and module not in resolved_usage
-    ):
+            ):
                 zombie.add(local_name)
 
     stdlib = set(stdlib_sys.builtin_module_names) | getattr(
