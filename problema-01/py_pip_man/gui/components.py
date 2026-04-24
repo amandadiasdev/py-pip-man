@@ -367,6 +367,12 @@ def build_table_section(parent):
         state["tree"].column(col, width=widths[col], anchor="center")
 
     state["tree"].tag_configure("r", background=BG, foreground=T_MAIN)
+    state["tree"].tag_configure(
+        "empty",
+        background=BG,
+        foreground=T_MID,
+        font=("FONT", 16, "bold"),
+    )
 
     scrollbar = ttk.Scrollbar(
         inner,

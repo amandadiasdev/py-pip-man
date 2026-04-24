@@ -1,6 +1,5 @@
 import requests
 import click
-import os
 import json
 from collections import defaultdict
 

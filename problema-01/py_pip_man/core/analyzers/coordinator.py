@@ -238,6 +238,33 @@ def _is_local_module(module: str, root: str) -> bool:
     return False
 
 
+def _find_project_root(start_path: str) -> str:
+    """
+    Walks up from start_path looking for a project root marker file.
+
+    Args:
+        start_path: directory to start the upward search.
+
+    Returns:
+        Path to the nearest ancestor containing a project marker.
+        Falls back to start_path if no marker is found.
+    """
+    markers = ("pyproject.toml", "setup.py", ".git")
+    current = os.path.abspath(start_path)
+
+    while True:
+        for marker in markers:
+            if os.path.exists(os.path.join(current, marker)):
+                found_root = current
+                return found_root
+
+        parent = os.path.dirname(current)
+        if parent == current:
+            fallback = start_path
+            return fallback
+        current = parent
+
+
 def _build_graph(filename: str, observations: Dict[str, Any]) -> DiGraph:
     graph = DiGraph()
     module_name = os.path.splitext(os.path.basename(filename))[0]
@@ -287,7 +314,10 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
                 "ghost",
             ),
             "zombie_dependencies": _normalize_result(
-                import_zombie.analyze(observations),
+                import_zombie.analyze(
+                    observations,
+                    root=_find_project_root(os.path.dirname(filename)),
+                ),
                 "zombie",
             ),
         }
