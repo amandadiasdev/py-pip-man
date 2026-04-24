@@ -43,24 +43,45 @@ def build_table_rows(result: dict) -> list:
     Each row contains the dependency name and its status
     (declared, ghost, zombie, missing, unused).
 
-    Parameters:
-        result (dict): Result returned by the analysis.
-
-    Returns:
-        list: List of dicts in the format:
-              {"name": str, "status": str}
+    For outdated dependencies, size and age metrics are reused from the
+    declared_dependencies section to avoid redundant PyPI calls.
     """
+    declared_metrics = {}
+    for item in get_items(result, "declared_dependencies"):
+        name = extract_item_name(item)
+        declared_metrics[name] = {
+            "size_kb": item.get("size_kb", 0.0),
+            "age_days": item.get("age_days", 0),
+            "age_hours": item.get("age_hours", 0),
+        }
+
     rows = []
 
     for key, status, _ in DEPENDENCY_TYPES:
         for item in get_items(result, key):
+            name = extract_item_name(item)
+
+            size_kb = item.get("size_kb", 0.0)
+            age_days = item.get("age_days", 0)
+            age_hours = item.get("age_hours", 0)
+
+            missing_metrics = not size_kb and not age_days
+            if missing_metrics and name in declared_metrics:
+                fallback = declared_metrics[name]
+                size_kb = fallback["size_kb"]
+                age_days = fallback["age_days"]
+                age_hours = fallback["age_hours"]
+
             rows.append(
                 {
-                    "name": extract_item_name(item),
+                    "name": name,
                     "status": status,
-                    "size_kb": item.get("size_kb", 0.0),
-                    "age_days": item.get("age_days", 0),
-                    "age_hours": item.get("age_hours", 0),
+                    "size_kb": size_kb,
+                    "age_days": age_days,
+                    "age_hours": age_hours,
+                    "latest_version": item.get("latest_version"),
+                    "installed_version": item.get("installed_version")
+                    or item.get("version"),
                 }
             )
 
