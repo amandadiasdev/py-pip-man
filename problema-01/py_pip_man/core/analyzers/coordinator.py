@@ -12,6 +12,7 @@ from py_pip_man.config import (
     SUPPORTED_PY_EXTENSIONS,
     SUPPORTED_REQ_FILES,
     PACKAGE_IMPORT_ALIASES,
+    LOCK_FILE_EXTENSION,
 )
 from py_pip_man.core.parsers.source_code.py_parser import (
     extract_tokens as py_extract_tokens,
@@ -99,6 +100,10 @@ def _is_python_file(filename: str) -> bool:
 
 def _is_requirements_file(filename: str) -> bool:
     return os.path.basename(filename) in SUPPORTED_REQ_FILES
+
+
+def _is_lock_file(filename: str) -> bool:
+    return filename.endswith(LOCK_FILE_EXTENSION)
 
 
 def _normalize_path(path: str) -> str:
@@ -327,7 +332,7 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
         }
         return graph, enrich_with_metrics(result)
 
-    if _is_requirements_file(filename):
+    if _is_requirements_file(filename) or _is_lock_file(filename):
         observations = req_extract_tokens(filename)
         graph = _build_graph(filename, observations)
 

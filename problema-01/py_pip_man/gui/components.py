@@ -254,6 +254,7 @@ def build_metrics_row(parent):
         ("val_zombie", "Zombie"),
         ("val_missing", "Missing"),
         ("val_unused", "Unused"),
+        ("val_outdated", "Outdated"),
     ]
 
     for key, label in mapping:

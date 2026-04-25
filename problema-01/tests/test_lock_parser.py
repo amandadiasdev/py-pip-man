@@ -155,6 +155,7 @@ def test_uv_symbol_has_correct_structure():
     assert sym["file"] == UV_FILE
     assert sym["line"] is None
     assert sym["version"] == "0.27.0"
+    assert sym["is_direct"] is None  # no editable root in this fixture
 
 
 def test_poetry_main_package_is_parsed():
@@ -206,3 +207,61 @@ def test_file_path_is_stored_as_provided():
     result = parse(UV_FILE, _uv_content(pkg))
 
     assert result["symbols"]["requests"]["file"] == UV_FILE
+
+
+def test_uv_marks_direct_dependencies_as_true():
+    """Packages listed in the editable root's dependencies are marked direct."""
+    editable = {
+        "name": "my_project",
+        "version": "0.1.0",
+        "source": {"editable": "."},
+        "dependencies": [{"name": "requests"}],
+    }
+    direct = {"name": "requests", "version": "2.31.0"}
+    result = parse(UV_FILE, _uv_content(editable, direct))
+
+    assert result["symbols"]["requests"]["is_direct"] is True
+
+
+def test_uv_marks_transitive_dependencies_as_false():
+    """Packages not in the root's dependencies are marked transitive."""
+    editable = {
+        "name": "my_project",
+        "version": "0.1.0",
+        "source": {"editable": "."},
+        "dependencies": [{"name": "requests"}],
+    }
+    direct = {"name": "requests", "version": "2.31.0"}
+    transitive = {"name": "urllib3", "version": "2.0.0"}
+    result = parse(UV_FILE, _uv_content(editable, direct, transitive))
+
+    assert result["symbols"]["urllib3"]["is_direct"] is False
+
+
+def test_uv_marks_is_direct_as_none_when_no_editable_root():
+    """Without an editable root, classification is unavailable."""
+    pkg = {"name": "requests", "version": "2.31.0"}
+    result = parse(UV_FILE, _uv_content(pkg))
+
+    assert result["symbols"]["requests"]["is_direct"] is None
+
+
+def test_uv_direct_dependency_name_is_normalized():
+    """Hyphenated dep names in root list match normalized package names."""
+    editable = {
+        "name": "my_project",
+        "source": {"editable": "."},
+        "dependencies": [{"name": "prompt-toolkit"}],
+    }
+    direct = {"name": "prompt-toolkit", "version": "3.0.0"}
+    result = parse(UV_FILE, _uv_content(editable, direct))
+
+    assert result["symbols"]["prompt_toolkit"]["is_direct"] is True
+
+
+def test_poetry_marks_is_direct_as_none():
+    """Poetry locks don't support direct/transitive classification yet."""
+    pkg = {"name": "requests", "version": "2.31.0", "category": "main"}
+    result = parse(POETRY_FILE, _poetry_content(pkg))
+
+    assert result["symbols"]["requests"]["is_direct"] is None

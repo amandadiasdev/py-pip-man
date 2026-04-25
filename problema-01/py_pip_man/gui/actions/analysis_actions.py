@@ -18,9 +18,11 @@ def analyze_file_action():
     path = filedialog.askopenfilename(
         title="Select a file",
         filetypes=[
-            ("Supported Files", "*.py *.txt"),
+            ("Supported Files", "*.py *.txt *.toml *.lock"),
             ("Python", "*.py"),
             ("Requirements Files", "*.txt"),
+            ("TOML Files", "*.toml"),
+            ("Lock Files", "*.lock"),
             ("All Files", "*.*"),
         ],
     )
