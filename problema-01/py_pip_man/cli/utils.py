@@ -129,8 +129,8 @@ def format_result(result: Mapping[str, Any]) -> str:
         ("👻  Ghost Dependencies", result.get("ghost_dependencies")),
         ("🧟  Zombie Dependencies", result.get("zombie_dependencies")),
         ("❌  Missing Dependencies", result.get("missing_dependencies")),
-        ("🗑️   Unused Dependencies", result.get("unused_dependencies")),
-        ("📦  Declared Dependencies", result.get("declared_dependencies")),
+        ("🗑️  Unused Dependencies", result.get("unused_dependencies")),
+        ("📦  Total Dependencies", result.get("total_dependencies")),
         ("🕰️  Status Dependencies", result.get("outdated_dependencies")),
     ]
 

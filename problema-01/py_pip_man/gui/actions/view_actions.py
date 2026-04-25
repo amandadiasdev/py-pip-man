@@ -17,7 +17,7 @@ def update_metrics():
     counters = calculate_counters(state["result"])
 
     mapping = {
-        "all": "val_all",
+        "all": "val_total",
         "ghost": "val_ghost",
         "zombie": "val_zombie",
         "missing": "val_missing",

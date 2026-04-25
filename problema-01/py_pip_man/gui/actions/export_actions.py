@@ -89,7 +89,7 @@ def _build_csv_rows(result: dict) -> list:
 
     declared_age: dict = {}
 
-    declared_items = result.get("declared_dependencies", {}).get("items", [])
+    declared_items = result.get("total_dependencies", {}).get("items", [])
     for item in declared_items:
         name = item.get("name")
         if not name:
@@ -98,7 +98,7 @@ def _build_csv_rows(result: dict) -> list:
         if name not in package_metrics:
             package_metrics[name] = {
                 "size_kb": item.get("size_kb", 0.0),
-                "status": "declared",
+                "status": "total",
                 "age_days": item.get("age_days", 0),
                 "age_hours": item.get("age_hours", 0),
             }

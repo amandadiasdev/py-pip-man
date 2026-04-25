@@ -15,7 +15,7 @@ state = {
     "graph": None,
     "analyzed_path": None,
     "analysis_type": None,
-    "val_declared": None,
+    "val_total": None,
     "chart_frame": None,
     "table_container": None,
     "chart_canvas": None,

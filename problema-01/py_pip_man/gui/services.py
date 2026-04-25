@@ -41,13 +41,13 @@ def build_table_rows(result: dict) -> list:
     Builds the list of rows to be displayed in the interface table.
 
     Each row contains the dependency name and its status
-    (declared, ghost, zombie, missing, unused).
+    (total, ghost, zombie, missing, unused).
 
     For outdated dependencies, size and age metrics are reused from the
-    declared_dependencies section to avoid redundant PyPI calls.
+    total_dependencies section to avoid redundant PyPI calls.
     """
     declared_metrics = {}
-    for item in get_items(result, "declared_dependencies"):
+    for item in get_items(result, "total_dependencies"):
         name = extract_item_name(item)
         declared_metrics[name] = {
             "size_kb": item.get("size_kb", 0.0),
@@ -99,7 +99,7 @@ def calculate_counters(result: dict) -> dict:
     Returns:
         dict: Dictionary with the count of each dependency type:
               {
-                  "declared": int,
+                  "total": int,
                   "ghost": int,
                   "zombie": int,
                   "missing": int,

@@ -62,7 +62,7 @@ BASE_DIR = os.path.dirname(__file__)
 LOGO_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "logo.png"))
 
 DEPENDENCY_TYPES = [
-    ("declared_dependencies", "declared", "Declared"),
+    ("total_dependencies", "total", "Total"),
     ("ghost_dependencies", "ghost", "Ghost"),
     ("zombie_dependencies", "zombie", "Zombie"),
     ("missing_dependencies", "missing", "Missing"),

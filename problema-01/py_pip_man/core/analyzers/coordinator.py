@@ -31,7 +31,7 @@ from py_pip_man.core.analyzers.package_analyzers import outdated_analyzer
 from py_pip_man.core.api_wrapper import get_dependency_metrics
 
 _ENRICHABLE_CATEGORIES = {
-    "declared_dependencies",
+    "total_dependencies",
     "unused_dependencies",
     "outdated_dependencies",
     "ghost_dependencies",
@@ -332,8 +332,8 @@ def analyze_file(filename: str) -> Tuple[DiGraph, Dict[str, Any]]:
         graph = _build_graph(filename, observations)
 
         result = {
-            "declared_dependencies": {
-                "type": "declared_dependencies",
+            "total_dependencies": {
+                "type": "total_dependencies",
                 "items": list(observations.get("symbols", {}).values()),
             },
             "outdated_dependencies": {
@@ -429,8 +429,8 @@ def analyze_project(
             import_zombie.analyze(merged_obs, root=root),
             "zombie",
         ),
-        "declared_dependencies": {
-            "type": "declared_dependencies",
+        "total_dependencies": {
+            "type": "total_dependencies",
             "items": list(declared_symbols.values()),
         },
         "missing_dependencies": {
