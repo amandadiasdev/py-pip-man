@@ -136,13 +136,22 @@ def settings_menu():
             return
 
         elif choice == 0:
-            console.clear()
-            console.print("[bold]Current ignored directories:[/bold]")
-            console.print(settings["ignored_dirs"])
+            while True:
+                console.clear()
+                console.print("[bold]Current ignored directories:[/bold]")
+                if settings["ignored_dirs"]:
+                    for d in settings["ignored_dirs"]:
+                        console.print(f"  • {d}")
+                else:
+                    console.print("[dim]  (none)[/dim]")
 
-            new_dir = _prompt_with_esc("\nAdd directory: ")
-            if new_dir:
-                settings["ignored_dirs"].append(new_dir)
+                new_dir = _prompt_with_esc("\nAdd directory (Esc to finish): ")
+
+                if new_dir is None:
+                    break
+
+                if new_dir:
+                    settings["ignored_dirs"].append(new_dir)
 
         elif choice == 1:
             console.clear()
@@ -175,17 +184,17 @@ def main_menu():
                 console.input("\nPress ENTER to continue...")
                 continue
 
-            if not os.path.isdir(path):
-                console.print(f"[red]Not a directory:[/red] {path}")
-                console.input("\nPress ENTER to continue...")
-                continue
+            if settings["ignored_dirs"]:
+                ignored_str = ", ".join(settings["ignored_dirs"])
+                console.print(f"[dim]Ignoring: {ignored_str}[/dim]")
 
             with console.status("[cyan]Analyzing project...[/cyan]"):
                 try:
-                    graph, result = analyze_project(path)
-                    export_results(
-                        result, "report", format_type=settings["output_format"]
+                    graph, result = analyze_project(
+                        path,
+                        ignored_paths=settings["ignored_dirs"],
                     )
+
                 except Exception as e:
                     console.print(f"[red]Error:[/red] {e}")
                     console.input("\nPress ENTER to continue...")
@@ -213,9 +222,6 @@ def main_menu():
             with console.status("[cyan]Analyzing file...[/cyan]"):
                 try:
                     graph, result = analyze_file(path)
-                    export_results(
-                        result, "report", format_type=settings["output_format"]
-                    )
                 except Exception as e:
                     console.print(f"[red]Error:[/red] {e}")
                     console.input("\nPress ENTER to continue...")
