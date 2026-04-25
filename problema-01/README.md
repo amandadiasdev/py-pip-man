@@ -532,13 +532,12 @@ py_pip_man/
 
 ## Collaborators
 
-- Diogo Mainart Monteiro
-- Amanda Dias de Souza
-- Rafaela Pacheco Nunes
-- Roger Morais Barros
-- Vitória Pereira Garcia
-- Milena Castro Silva
+- Amanda Dias (amandadds.aluno@unipampa.edu.br)
+- Diogo Mainart Monteiro (diogomonteiro.aluno@unipampa.edu.br)
+- Milena Castro Silva (milenacs2.aluno@unipampa.edu.br)
+- Rafaela Pacheco (rafaelanunes.aluno@unipampa.edu.br)
+- Roger Barros (rogerbarros.aluno@unipampa.edu.br)
+- Vitoria Pereira Garcia (vitoriapg.aluno@unipampa.edu.br)
 
----
 
 *PyPipMan — Developed as part of the RP-III course (AL0337) at Universidade Federal do Pampa (Unipampa), 2026/1.*
