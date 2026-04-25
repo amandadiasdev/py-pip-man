@@ -9,7 +9,7 @@ it shells out to ``pip index versions`` so it works in any Python environment.
 """
 
 from typing import Dict, List
-from py_pip_man.core.api_wrapper import get_latest_version
+from py_pip_man.core.api_wrapper import get_dependency_metrics, get_latest_version
 
 
 def analyze(dependencies: List[Dict]) -> List[Dict]:
