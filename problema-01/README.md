@@ -40,7 +40,7 @@ Given a Python project directory (or a single dependency/source file), PyPipMan:
 1. Parses dependency configuration files (`pyproject.toml`, `requirements.txt`, `uv.lock`, `poetry.lock`).
 2. Parses all `.py` source files using Python's AST (Abstract Syntax Tree).
 3. Crosses declared dependencies against actual imports found in the code.
-4. Queries the [PyPI REST API](https://pypi.org/pypi/{package}/json) to check for newer versions.
+4. Queries the PyPI REST API at `https://pypi.org/pypi/{package}/json` (where `{package}` is the package name) to check for newer versions.
 5. Reports everything in a graphical dashboard, terminal output, or exported files.
 
 ---
