@@ -1,4 +1,4 @@
-![PyPipMan Logo](py_pip_man/gui/logo.png)
+<img src="./white_logo.png" width="300" alt="pypipman logo">
 # PyPipMan
 
 > A Python dependency analysis tool that detects ghost dependencies, zombie dependencies, and outdated packages in your projects.
