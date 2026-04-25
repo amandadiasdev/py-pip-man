@@ -22,7 +22,7 @@ def test_developer_can_select_project_by_directory():
     assert "checking project:" in output
     assert str(FIXTURE_DIR).lower() in output
 
-    assert "declared dependencies" in output
+    assert "total dependencies" in output
     for dep in DECLARED:
         assert f"• {dep}" in output
 

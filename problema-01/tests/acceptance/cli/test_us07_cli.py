@@ -29,7 +29,7 @@ def test_developer_can_export_report_to_csv(tmp_path: Path):
     assert "type" in csv_lower
     assert "name" in csv_lower
 
-    assert "declared_dependencies" in csv_lower
+    assert "total_dependencies" in csv_lower
     assert "ghost_dependencies" in csv_lower
 
     for dep in DECLARED:
