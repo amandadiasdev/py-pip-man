@@ -100,7 +100,7 @@ def apply_filter(key: str):
 
     for name, button in state["filter_buttons"].items():
         active = name == key
-        button.config(bg=TAB_ON if active else BG, fg=T_TITLE if active else T_MID)
+        button.config(bg=TAB_ON if active else BG, fg="white" if active else T_MID)
 
     if key == "charts":
         state["table_container"].pack_forget()
