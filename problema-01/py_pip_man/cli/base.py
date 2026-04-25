@@ -112,6 +112,8 @@ def check_cmd(
         sys.exit(1)
 
     click.echo(format_result(result))
+    if show_graph:
+        click.echo(format_graph_summary(dependency_graph))
 
     if output:
         filepath, format = output.split(".", 1) if "." in output else (output, "json")
