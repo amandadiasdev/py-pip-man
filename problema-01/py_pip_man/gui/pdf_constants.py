@@ -7,7 +7,7 @@ single place so layout tweaks do not require hunting through report_pdf.py.
 
 from reportlab.lib.units import mm
 
-# Page geometry 
+# Page geometry
 PAGE_MARGIN = 18 * mm
 CONTENT_TOP_FIRST_PAGE = 55 * mm  # distance from the top of page 1
 CONTENT_TOP_NEW_PAGE = 45 * mm  # distance from the top of continuation pages
@@ -24,7 +24,7 @@ SIZE_TABLE = 10
 SIZE_FOOTER = 9
 SIZE_LOGO_FALLBACK = 18
 
-# Layout tokens (vertical spacing, in mm) 
+# Layout tokens (vertical spacing, in mm)
 SPACE_AFTER_SECTION_TITLE = 8
 SPACE_BETWEEN_BODY_LINES = 7
 SPACE_BETWEEN_TABLE_ROWS = 6
@@ -33,18 +33,18 @@ SPACE_BELOW_HEADER_RULE = 6
 SPACE_BETWEEN_BLOCKS = 10
 SPACE_AFTER_SUMMARY = 6
 
-# Page break thresholds 
+# Page break thresholds
 MIN_Y_FOR_ROW = 30 * mm
 MIN_Y_FOR_SECTION = 60 * mm
 MIN_Y_FOR_GRAPH = 40 * mm
 
-# Rule thicknesses 
+# Rule thicknesses
 RULE_HEADER = 0.8
 RULE_FOOTER = 0.5
 RULE_TABLE_HEADER = 0.4
 RULE_BLOCK_SEPARATOR = 0.6
 
-# Logo layout 
+# Logo layout
 LOGO_X = 18 * mm
 LOGO_WIDTH = 42 * mm
 LOGO_HEIGHT = 16 * mm
@@ -63,7 +63,7 @@ STD_COL_SIZE_END = 145 * mm
 STD_COL_AGE_END = 175 * mm
 STD_NAME_WRAP = 35
 
-# Outdated dependency block columns 
+# Outdated dependency block columns
 OUT_COL_NAME = 18 * mm
 OUT_COL_INSTALLED = 80 * mm
 OUT_COL_LATEST = 110 * mm

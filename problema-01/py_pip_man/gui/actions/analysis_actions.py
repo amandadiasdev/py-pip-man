@@ -75,9 +75,7 @@ def run_analysis():
                 ignored_input = state["entry_ignore"].get().strip()
 
             ignored_paths = [
-                item.strip()
-                for item in ignored_input.split(",")
-                if item.strip()
+                item.strip() for item in ignored_input.split(",") if item.strip()
             ]
 
             state["ignored_paths"] = ignored_paths
@@ -99,13 +97,9 @@ def run_analysis():
         messagebox.showerror("Analysis error", str(error))
 
         if analysis_type == "file":
-            state["lbl_file"].config(
-                text=f"Selected file: {os.path.basename(path)}"
-            )
+            state["lbl_file"].config(text=f"Selected file: {os.path.basename(path)}")
         else:
-            state["lbl_file"].config(
-                text=f"Selected project: {os.path.basename(path)}"
-            )
+            state["lbl_file"].config(text=f"Selected project: {os.path.basename(path)}")
 
     finally:
         state["btn_analyze"].config(state="normal")

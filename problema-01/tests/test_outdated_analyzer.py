@@ -44,6 +44,7 @@ MOCK_TARGET = (
 )
 MOCK_METRICS_TARGET = "py_pip_man.core.analyzers.package_analyzers.outdated_analyzer.get_dependency_metrics"
 
+
 def test_empty_input_returns_empty_list():
     """No dependencies produces no results."""
     result = analyze([])

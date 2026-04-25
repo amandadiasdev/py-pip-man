@@ -15,8 +15,8 @@ from py_pip_man.core.parsers.source_code.handlers import process_node
 def _empty_observations() -> Dict[str, Any]:
     return {
         "modules": set(),
-        "bindings": {},          # local_name -> (module, kind)
-        "symbols": {},           # unified metadata layer
+        "bindings": {},  # local_name -> (module, kind)
+        "symbols": {},  # unified metadata layer
         "imported_items": set(),
         "aliases": {},
         "locals": set(),
@@ -26,7 +26,9 @@ def _empty_observations() -> Dict[str, Any]:
     }
 
 
-def _attach_metadata(tree: ast.AST, observations: Dict[str, Any], filename: str) -> None:
+def _attach_metadata(
+    tree: ast.AST, observations: Dict[str, Any], filename: str
+) -> None:
     import_locations: Dict[str, int] = {}
 
     for node in ast.walk(tree):

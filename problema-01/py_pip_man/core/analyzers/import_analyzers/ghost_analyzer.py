@@ -30,14 +30,16 @@ def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
 
         meta = symbols.get(name, {})
 
-        items.append({
-            "name": name,
-            "file": meta.get("file"),
-            "line": meta.get("line"),
-            "version": meta.get("version"),
-            "module": meta.get("module"),
-            "kind": meta.get("kind", "usage"),
-        })
+        items.append(
+            {
+                "name": name,
+                "file": meta.get("file"),
+                "line": meta.get("line"),
+                "version": meta.get("version"),
+                "module": meta.get("module"),
+                "kind": meta.get("kind", "usage"),
+            }
+        )
 
     return {
         "type": "ghost_dependencies",

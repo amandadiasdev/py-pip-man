@@ -24,7 +24,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
     try:
         data = tomllib.loads(content)
     except Exception:
-        return observations 
+        return observations
 
     dependencies = {}
 
@@ -54,7 +54,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
             "module": norm_name,
             "kind": "dependency",
             "file": filename,
-            "line": None, 
+            "line": None,
             "version": version,
         }
 

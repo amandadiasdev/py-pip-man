@@ -57,8 +57,9 @@ from py_pip_man.core.output.output_manager import (
     save_csv_report,
     save_json_report,
     save_multiple_csv_reports,
-    EXPORT_FORMATS
+    EXPORT_FORMATS,
 )
+
 
 @pytest.fixture
 def sample_result():

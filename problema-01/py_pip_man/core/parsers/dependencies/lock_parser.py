@@ -59,7 +59,7 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
             "module": name,
             "kind": "dependency",
             "file": filename,
-            "line": None, 
+            "line": None,
             "version": _extract_version(pkg),
         }
 

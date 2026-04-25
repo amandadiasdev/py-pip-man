@@ -37,7 +37,6 @@ import pytoml
 from py_pip_man.core.parsers.dependencies.lock_parser import parse
 
 
-
 def _uv_content(*packages: dict) -> str:
     """
     Build a minimal uv.lock TOML string containing the given package dicts.
@@ -61,8 +60,6 @@ UV_FILE = "/project/uv.lock"
 POETRY_FILE = "/project/poetry.lock"
 
 
-
-
 def test_empty_content_returns_empty_observations():
     result = parse(UV_FILE, "")
 
@@ -83,7 +80,6 @@ def test_no_packages_key_returns_empty_observations():
     result = parse(UV_FILE, content)
 
     assert result["modules"] == set()
-
 
 
 def test_uv_regular_package_is_parsed():
@@ -148,7 +144,6 @@ def test_uv_detected_by_requires_python_key():
     assert "requests" not in result["modules"]
 
 
-
 def test_uv_symbol_has_correct_structure():
     pkg = {"name": "httpx", "version": "0.27.0"}
     result = parse(UV_FILE, _uv_content(pkg))
@@ -160,7 +155,6 @@ def test_uv_symbol_has_correct_structure():
     assert sym["file"] == UV_FILE
     assert sym["line"] is None
     assert sym["version"] == "0.27.0"
-
 
 
 def test_poetry_main_package_is_parsed():
@@ -191,7 +185,6 @@ def test_poetry_mixed_main_and_dev():
 
     assert "requests" in result["modules"]
     assert "black" not in result["modules"]
-
 
 
 def test_line_is_always_none_uv():
