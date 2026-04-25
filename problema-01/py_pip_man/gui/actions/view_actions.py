@@ -18,7 +18,7 @@ def update_metrics():
     counters = calculate_counters(state["result"])
 
     mapping = {
-        "declared": "val_declared",
+        "all": "val_total",
         "ghost": "val_ghost",
         "zombie": "val_zombie",
         "missing": "val_missing",
@@ -38,7 +38,7 @@ def update_filter_labels():
     """
     counters = calculate_counters(state["result"])
 
-    labels = {"all": f"All ({counters['all']})"}
+    labels = {"all": f"Total ({counters['all']})"}
 
     for _, status, label in DEPENDENCY_TYPES:
         labels[status] = f"{label} ({counters[status]})"

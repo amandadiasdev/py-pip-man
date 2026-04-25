@@ -337,7 +337,7 @@ python -m py_pip_man analyze path/to/script.py --graph
 
 ```bash
 # Full project analysis
-python -m py_pip_man check path/to/my_project/
+python -m py_pip_man check path/to/my_project/ --ignore .venv --ignore tests/
 
 # Save results
 python -m py_pip_man check path/to/my_project/ --output report.json
