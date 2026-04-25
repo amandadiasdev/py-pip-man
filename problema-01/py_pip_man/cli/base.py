@@ -20,6 +20,7 @@ from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.gui.dashboard import start_gui
 
 
+
 def _extract_items(result_section):
     """
     Normalize result section to list of items.
@@ -33,12 +34,19 @@ def _extract_items(result_section):
     return result_section or []
 
 
+#
+# Root group
+
+
 @click.group()
 @click.version_option(package_name="py_pip_man", prog_name="py_pip_man")
 def cli() -> None:
     """
     py_pip_man — Python dependency analyzer
     """
+
+
+# analyze command
 
 
 @cli.command("analyze")
@@ -75,6 +83,9 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
             click.echo(f"  {cyan(src)}  →  {dst}")
 
 
+# check command
+
+
 @cli.command("check")
 @click.argument("path", type=click.Path(exists=True, file_okay=False, dir_okay=True))
 @click.option("--graph", "show_graph", is_flag=True, default=False)
@@ -83,11 +94,21 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
     type=click.Path(exists=False, dir_okay=True, file_okay=True),
     default=None,
 )
-def check_cmd(path: str, show_graph: bool, output: str) -> None:
+
+@click.option(
+    "--ignore",
+    "ignored",
+    multiple=True,
+    help="Directories to ignore (repeatable, e.g. --ignore tests --ignore docs).",
+)
+def check_cmd(
+    path: str, show_graph: bool, output: str, ignored: tuple[str, ...]
+) -> None:
+
     click.echo(f"\n{bold('Checking project:')} {cyan(os.path.abspath(path))}")
 
     try:
-        dependency_graph, result = analyze_project(path)
+        dependency_graph, result = analyze_project(path, ignored_paths=list(ignored))
     except Exception as exc:
         click.echo(red(f"\n✖  {exc}"), err=True)
         sys.exit(1)
@@ -109,6 +130,8 @@ def check_cmd(path: str, show_graph: bool, output: str) -> None:
 
 
 # iterative menu
+
+
 @cli.command("menu")
 def menu_cmd() -> None:
     """
@@ -118,17 +141,27 @@ def menu_cmd() -> None:
 
 
 # graph command
+
+
 @cli.command("graph")
 @click.argument("path", type=click.Path(exists=True))
 @click.option("--edges", is_flag=True, default=False)
 @click.option("--nodes", is_flag=True, default=False)
 @click.option("--graph", "show_graph", is_flag=True, default=False)
-def graph_cmd(path: str, edges: bool, nodes: bool, show_graph: bool) -> None:
+@click.option(
+    "--ignore",
+    "ignored",
+    multiple=True,
+    help="Directories to ignore (repeatable, e.g. --ignore tests --ignore docs).",
+)
+def graph_cmd(
+    path: str, edges: bool, nodes: bool, show_graph: bool, ignored: tuple[str, ...]
+) -> None:
     click.echo(f"\n{bold('Building graph for:')} {cyan(os.path.abspath(path))}")
 
     try:
         if os.path.isdir(path):
-            dependency_graph, _ = analyze_project(path)
+            dependency_graph, _ = analyze_project(path, ignored_paths=list(ignored))
         else:
             dependency_graph, _ = analyze_file(path)
     except Exception as exc:

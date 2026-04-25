@@ -37,7 +37,7 @@ def update_filter_labels():
     """
     counters = calculate_counters(state["result"])
 
-    labels = {"all": f"All ({counters['all']})"}
+    labels = {"all": f"Total ({counters['all']})"}
 
     for _, status, label in DEPENDENCY_TYPES:
         labels[status] = f"{label} ({counters[status]})"

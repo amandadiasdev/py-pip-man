@@ -19,8 +19,8 @@ def update_chart():
 
     categories = [label for _, _, label in DEPENDENCY_TYPES]
     values = [counters[status] for _, status, _ in DEPENDENCY_TYPES]
-    
-    colors = ["#4D59B1", "#57A7FF", "#CE73D7", "#FF6B6B", "#FFA64D"]
+
+    colors = ["#4D59B1", "#57A7FF", "#CE73D7", "#FF6B6B", "#FFA64D", "#4ECB71"]
 
     if state["chart_canvas"] is not None:
         state["chart_canvas"].get_tk_widget().destroy()

@@ -167,7 +167,7 @@ def export_csv():
     try:
         rows = _build_csv_rows(state["result"])
 
-        with open(path, "w", encoding="utf-8", newline="") as file:
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
             writer = csv.writer(file, delimiter=";")
             writer.writerow(
                 [

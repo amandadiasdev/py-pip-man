@@ -15,6 +15,7 @@ DEFAULT_IGNORED_DIRS = {
     ".idea",
     ".vscode",
     "node_modules",
+    "conftest.py",
 }
 
 DEFAULT_IGNORED_FILES = {
