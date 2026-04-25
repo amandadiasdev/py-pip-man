@@ -9,11 +9,9 @@ outdated dependencies (with the latest available version shown).
 
 import os
 from datetime import datetime
-
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
-
 from py_pip_man.gui.pdf_constants import (
     CONTENT_TOP_FIRST_PAGE,
     CONTENT_TOP_NEW_PAGE,
@@ -68,8 +66,8 @@ from py_pip_man.gui.pdf_constants import (
 )
 from py_pip_man.gui.pdf_utils import wrap_text, write_text_block
 
-# Page frame (header, footer, page break)
 
+# Page frame (header, footer, page break)
 def draw_pdf_header(pdf, width, height, logo_path):
     """
     Draws the top header: logo (or fallback text) and report title.
@@ -86,7 +84,6 @@ def draw_pdf_header(pdf, width, height, logo_path):
 
     _draw_rule(pdf, width, height - HEADER_RULE_Y_FROM_TOP, thickness=RULE_HEADER)
 
-
 def draw_pdf_footer(pdf, width):
     """
     Draws the bottom footer: generation timestamp and tool label.
@@ -98,7 +95,6 @@ def draw_pdf_footer(pdf, width):
     pdf.setFont(FONT_ITALIC, SIZE_FOOTER)
     pdf.drawString(PAGE_MARGIN, FOOTER_TEXT_Y, f"Generated on: {timestamp}")
     pdf.drawRightString(width - PAGE_MARGIN, FOOTER_TEXT_Y, FOOTER_LABEL)
-
 
 def start_new_page(pdf, width, height, logo_path):
     """
@@ -114,7 +110,6 @@ def start_new_page(pdf, width, height, logo_path):
 
 
 # Low-level drawing helpers
-
 def _try_draw_logo(pdf, height, logo_path):
     """
     Attempts to render the logo image. Returns True on success.
@@ -155,9 +150,7 @@ def _draw_section_title(pdf, y, title):
     return new_y
 
 
-
 # Table blocks
-
 def _draw_standard_header(pdf, y):
     """
     Draws the column header for the standard dependency block.
@@ -285,7 +278,6 @@ def _draw_block(pdf, width, height, y, rows, logo_path, header_fn, row_fn, wrap_
 
 
 # Section renderers
-
 def _render_analysis_info(pdf, y, report_data):
     """
     Renders the "Analysis Information" section (type, name, path).
@@ -436,7 +428,6 @@ def _render_graph_section(pdf, width, height, y, graph, logo_path):
 
 
 # Public entry point
-
 def generate_pdf_report(pdf_path, logo_path, report_data):
     """
     Generates the full PDF report for an analysis run.

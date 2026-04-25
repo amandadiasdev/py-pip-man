@@ -8,21 +8,16 @@ instead of a long ``if/elif`` chain (Open/Closed Principle).
 """
 
 import ast
-
 from networkx import DiGraph
 from typing import Any, Callable, Dict, Type
-
 from py_pip_man.core.parsers.source_code.utils import (
     is_valid_token,
     collect_target_names,
     collect_function_args,
 )
 
-# ---------------------------------------------------------------------------
+
 # Individual handlers
-# ---------------------------------------------------------------------------
-
-
 def handle_import(node: ast.Import, graph: DiGraph, obs: Dict[str, Any]) -> None:
     for alias in node.names:
         module = alias.name.split(".")[0]
@@ -118,11 +113,8 @@ def handle_attribute(node: ast.Attribute, graph: DiGraph, obs: Dict[str, Any]) -
         obs["usages"].add(node.value.id)
 
 
-# ---------------------------------------------------------------------------
 # Dispatch table  (Open/Closed: add new node types here without touching
 # the parser or the analyzers)
-# ---------------------------------------------------------------------------
-
 DISPATCH: Dict[Type[ast.AST], Callable] = {
     ast.Import: handle_import,
     ast.ImportFrom: handle_import_from,

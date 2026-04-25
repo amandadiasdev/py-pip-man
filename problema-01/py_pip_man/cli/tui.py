@@ -1,28 +1,20 @@
+import os
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 from rich.text import Text
-
-import os
-
 from prompt_toolkit import prompt
 from prompt_toolkit.completion import PathCompleter
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.application import Application
 from prompt_toolkit.layout import Layout
 from prompt_toolkit.layout.containers import Window
-
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from py_pip_man.cli.utils import format_result, format_graph_summary
-
 from py_pip_man.core.output.output_manager import export_results
 
 console = Console()
-
 settings = {"ignored_dirs": [], "output_format": "csv"}
-
-
-# ---------- INPUT (AUTOCOMPLETE) ----------
 
 
 def input_path(message: str, only_directories: bool = False) -> str | None:
@@ -45,9 +37,6 @@ def input_path(message: str, only_directories: bool = False) -> str | None:
         return None
 
     return result.strip() or None
-
-
-# ---------- CORE UI HELPERS ----------
 
 
 def draw_menu(title, options, selected):
@@ -106,9 +95,6 @@ def navigate(options, title):
     return result[0]
 
 
-# ---------- RESULT RENDERING ----------
-
-
 def show_result(graph, result):
     formatted = format_result(result)
     graph_summary = format_graph_summary(graph)
@@ -125,9 +111,6 @@ def show_result(graph, result):
     )
 
     console.input("\nPress ENTER to continue...")
-
-
-# ---------- SETTINGS MENU ----------
 
 
 def _prompt_with_esc(message: str) -> str | None:
@@ -168,9 +151,6 @@ def settings_menu():
             fmt = _prompt_with_esc("New format (text): ")
             if fmt:
                 settings["output_format"] = fmt
-
-
-# ---------- MAIN MENU ----------
 
 
 def main_menu():
@@ -245,8 +225,6 @@ def main_menu():
         elif choice == 2:
             settings_menu()
 
-
-# ---------- ENTRYPOINT ----------
 
 if __name__ == "__main__":
     main_menu()

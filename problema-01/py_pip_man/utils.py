@@ -1,6 +1,7 @@
 import os
 import zipfile
 
+
 def extract_zip(zip_path: str, target_dir: str) -> str:
     """
     Extracts a ZIP file into a specific directory.
@@ -29,6 +30,7 @@ def extract_zip(zip_path: str, target_dir: str) -> str:
         zip_ref.extractall(target_dir)
 
     return target_dir
+
 
 def resolve_project_root(target_dir: str) -> str:
     """

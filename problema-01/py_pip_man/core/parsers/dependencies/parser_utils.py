@@ -1,5 +1,6 @@
 from typing import Any, Dict
 
+
 def normalize_package_name(name: str) -> str:
     return name.lower().replace("-", "_")
 

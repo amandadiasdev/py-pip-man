@@ -1,6 +1,5 @@
 import os
 from tkinter import filedialog, messagebox
-
 from py_pip_man.gui.state import state
 from py_pip_man.core.analyzers.coordinator import analyze_file, analyze_project
 from py_pip_man.gui.services import build_table_rows

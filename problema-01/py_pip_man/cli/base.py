@@ -16,12 +16,9 @@ from py_pip_man.cli.utils import (
     dim,
     section,
 )
-
-""
 from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.gui.dashboard import start_gui
 
-# Helpers
 
 def _extract_items(result_section):
     """
@@ -36,9 +33,6 @@ def _extract_items(result_section):
     return result_section or []
 
 
-# 
-# Root group
-
 @click.group()
 @click.version_option(package_name="py_pip_man", prog_name="py_pip_man")
 def cli() -> None:
@@ -46,8 +40,6 @@ def cli() -> None:
     py_pip_man — Python dependency analyzer
     """
 
-
-# analyze command
 
 @cli.command("analyze")
 @click.argument("path", type=click.Path(exists=True))
@@ -83,8 +75,6 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
             click.echo(f"  {cyan(src)}  →  {dst}")
 
 
-# check command
-
 @cli.command("check")
 @click.argument("path", type=click.Path(exists=True, file_okay=False, dir_okay=True))
 @click.option("--graph", "show_graph", is_flag=True, default=False)
@@ -119,7 +109,6 @@ def check_cmd(path: str, show_graph: bool, output: str) -> None:
 
 
 # iterative menu
-
 @cli.command("menu")
 def menu_cmd() -> None:
     """
@@ -129,7 +118,6 @@ def menu_cmd() -> None:
 
 
 # graph command
-
 @cli.command("graph")
 @click.argument("path", type=click.Path(exists=True))
 @click.option("--edges", is_flag=True, default=False)

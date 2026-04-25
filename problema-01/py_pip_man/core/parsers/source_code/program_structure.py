@@ -7,7 +7,6 @@ relying on ``ast.walk``'s BFS.
 """
 
 import ast
-
 from networkx import DiGraph
 from networkx import topological_sort
 

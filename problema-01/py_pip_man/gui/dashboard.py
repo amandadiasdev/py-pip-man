@@ -1,11 +1,11 @@
 import tkinter as tk
 import platform
-
 from py_pip_man.gui.state import state
 from py_pip_man.gui.constants import BG
 from py_pip_man.gui.ttk_style import configure_style
 from py_pip_man.gui.components import build_interface
 from py_pip_man.gui.actions import update_path_label
+
 
 def start_gui():
     """
@@ -33,4 +33,3 @@ def start_gui():
 
 if __name__ == "__main__":
     start_gui()
-

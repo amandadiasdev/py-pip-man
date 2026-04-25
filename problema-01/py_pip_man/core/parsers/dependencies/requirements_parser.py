@@ -6,6 +6,7 @@ import re
 from typing import Any, Dict
 from .parser_utils import normalize_package_name, empty_observations
 
+
 def _extract_version(line: str) -> str | None:
     match = re.search(r"([><=~!]=?.*)", line)
     if match:

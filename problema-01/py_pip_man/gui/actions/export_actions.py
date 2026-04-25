@@ -1,7 +1,6 @@
 import os
 import csv
 from tkinter import filedialog, messagebox
-
 from py_pip_man.gui.state import state
 from py_pip_man.gui.services import calculate_counters
 from py_pip_man.gui.report_pdf import generate_pdf_report

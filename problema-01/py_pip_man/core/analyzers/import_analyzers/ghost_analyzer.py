@@ -8,7 +8,6 @@ backing import statement.
 """
 
 from typing import Any, Dict
-
 from py_pip_man.core.parsers.source_code.utils import is_valid_token
 
 
@@ -29,9 +28,6 @@ def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
         if name in known_names or not is_valid_token(name):
             continue
 
-        # ------------------------------------------------------------------
-        # Preserve metadata if available
-        # ------------------------------------------------------------------
         meta = symbols.get(name, {})
 
         items.append({

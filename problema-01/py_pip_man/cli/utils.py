@@ -3,19 +3,9 @@ CLI formatting helpers for py_pip_man.
 """
 
 from __future__ import annotations
-
 from typing import Any, Iterable, Mapping
 import os
-
 import click
-
-import matplotlib.pyplot as plt
-import networkx as nx
-import sys
-
-# ---------------------------------------------------------------------------
-# Styling
-# ---------------------------------------------------------------------------
 
 
 def bold(text: str) -> str:
@@ -38,27 +28,16 @@ def dim(text: str) -> str:
     return click.style(text, dim=True)
 
 
-# ---------------------------------------------------------------------------
-# Sections
-# ---------------------------------------------------------------------------
-
-
 def section(title: str) -> str:
     bar = "─" * max(10, len(title) + 4)
     return f"\n{bar}\n  {title}\n{bar}"
 
 
-# ✅ RESTORED (fixes your crash)
 def bullet_list(items: Iterable[Any]) -> str:
     lines = []
     for item in items:
         lines.append(f"  • {item}")
     return "\n".join(lines) if lines else dim("  (none)")
-
-
-# ---------------------------------------------------------------------------
-# Normalization
-# ---------------------------------------------------------------------------
 
 
 def _normalize_result_section(section_value: Any) -> list[dict[str, Any]]:
@@ -72,11 +51,6 @@ def _normalize_result_section(section_value: Any) -> list[dict[str, Any]]:
         return section_value
 
     return []
-
-
-# ---------------------------------------------------------------------------
-# Formatting helpers
-# ---------------------------------------------------------------------------
 
 
 def _shorten_path(path: str | None) -> str | None:
@@ -144,11 +118,6 @@ def _format_item(item: Any) -> str:
     return "\n".join([f"{main}"] + meta_lines)
 
 
-# ---------------------------------------------------------------------------
-# Result formatting
-# ---------------------------------------------------------------------------
-
-
 def format_result(result: Mapping[str, Any]) -> str:
     sections = [
         ("👻  Ghost Dependencies", result.get("ghost_dependencies")),
@@ -184,11 +153,6 @@ def format_result(result: Mapping[str, Any]) -> str:
     return "\n".join(output)
 
 
-# ---------------------------------------------------------------------------
-# Graph
-# ---------------------------------------------------------------------------
-
-
 def format_graph_summary(graph: Any) -> str:
     try:
         return (
@@ -197,5 +161,3 @@ def format_graph_summary(graph: Any) -> str:
         )
     except Exception:
         return section("Graph Summary") + "\n" + dim("  (unavailable)")
-
-
