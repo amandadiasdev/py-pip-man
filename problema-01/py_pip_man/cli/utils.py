@@ -110,6 +110,9 @@ def _format_item(item: Any) -> str:
         }:
             continue
 
+        if key == "age_hours" and item.get("age_hours", 0) >= 24:
+            continue
+
         if not key.startswith("_"):
             meta_lines.append(dim(f"    {key}: {item[key]}"))
 
@@ -123,13 +126,16 @@ def _format_item(item: Any) -> str:
     latest = item.get("latest_version")
     if installed and latest:
         if installed != latest:
-            status_line = (
-                f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
-            )
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {red('❌ outdated')}"
         else:
-            status_line = (
-                f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
-            )
+            status_line = f"  Installed: {installed} | Latest: {latest} -> Status: {green('✅ up to date')}"
+
+        latest_age = item.get("latest_age_days", 0)
+        if latest_age > 0:
+            day_word = "day" if latest_age == 1 else "days"
+            age_line = dim(f"    Latest released {latest_age} {day_word} ago")
+            return f"{main}\n{status_line}\n{age_line}"
+
         return f"{main}\n{status_line}"
 
     if file:
@@ -197,5 +203,3 @@ def format_graph_summary(graph: Any) -> str:
         )
     except Exception:
         return section("Graph Summary") + "\n" + dim("  (unavailable)")
-
-

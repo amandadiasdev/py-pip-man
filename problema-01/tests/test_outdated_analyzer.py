@@ -42,7 +42,7 @@ from py_pip_man.core.analyzers.package_analyzers.outdated_analyzer import analyz
 MOCK_TARGET = (
     "py_pip_man.core.analyzers.package_analyzers.outdated_analyzer.get_latest_version"
 )
-
+MOCK_METRICS_TARGET = "py_pip_man.core.analyzers.package_analyzers.outdated_analyzer.get_dependency_metrics"
 
 def test_empty_input_returns_empty_list():
     """No dependencies produces no results."""
@@ -74,7 +74,9 @@ def test_outdated_package_is_flagged_as_outdated():
 
 
 def test_output_dict_has_correct_keys():
-    with patch(MOCK_TARGET, return_value="3.0.0"):
+    with patch(MOCK_TARGET, return_value="3.0.0"), patch(
+        MOCK_METRICS_TARGET, return_value={"age_days": 5}
+    ):
         result = analyze([{"name": "flask", "version": "2.0.0"}])
 
     assert set(result[0].keys()) == {
@@ -82,6 +84,7 @@ def test_output_dict_has_correct_keys():
         "installed_version",
         "latest_version",
         "status",
+        "latest_age_days",
     }
 
 
