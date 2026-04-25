@@ -249,7 +249,7 @@ def build_metrics_row(parent):
     row.pack(fill="x", pady=(4, 8))
 
     mapping = [
-        ("val_declared", "Declared"),
+        ("val_total", "Total"),
         ("val_ghost", "Ghost"),
         ("val_zombie", "Zombie"),
         ("val_missing", "Missing"),
@@ -272,7 +272,7 @@ def build_filters(parent):
     center.pack(expand=True)
 
     definitions = [
-        ("Declared (0)", "declared"),
+        ("Total (0)", "total"),
         ("Ghost (0)", "ghost"),
         ("Zombie (0)", "zombie"),
         ("Missing (0)", "missing"),
