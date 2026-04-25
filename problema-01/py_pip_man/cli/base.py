@@ -20,7 +20,6 @@ from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.gui.dashboard import start_gui
 
 
-
 def _extract_items(result_section):
     """
     Normalize result section to list of items.
@@ -94,7 +93,6 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
     type=click.Path(exists=False, dir_okay=True, file_okay=True),
     default=None,
 )
-
 @click.option(
     "--ignore",
     "ignored",

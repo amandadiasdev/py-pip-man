@@ -36,8 +36,8 @@ def resolve_project_root(target_dir: str) -> str:
     """
     Identifies the actual project root directory after extraction.
 
-    Some ZIP files (like GitHub downloads) wrap everything in a single 
-    inner folder. This function detects if target_dir contains exactly 
+    Some ZIP files (like GitHub downloads) wrap everything in a single
+    inner folder. This function detects if target_dir contains exactly
     one directory and enters it automatically.
 
     Args:
@@ -56,4 +56,4 @@ def resolve_project_root(target_dir: str) -> str:
         if os.path.isdir(inner_folder):
             return inner_folder
 
-    return target_dir 
+    return target_dir

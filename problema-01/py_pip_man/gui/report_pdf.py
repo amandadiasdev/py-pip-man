@@ -84,6 +84,7 @@ def draw_pdf_header(pdf, width, height, logo_path):
 
     _draw_rule(pdf, width, height - HEADER_RULE_Y_FROM_TOP, thickness=RULE_HEADER)
 
+
 def draw_pdf_footer(pdf, width):
     """
     Draws the bottom footer: generation timestamp and tool label.
@@ -95,6 +96,7 @@ def draw_pdf_footer(pdf, width):
     pdf.setFont(FONT_ITALIC, SIZE_FOOTER)
     pdf.drawString(PAGE_MARGIN, FOOTER_TEXT_Y, f"Generated on: {timestamp}")
     pdf.drawRightString(width - PAGE_MARGIN, FOOTER_TEXT_Y, FOOTER_LABEL)
+
 
 def start_new_page(pdf, width, height, logo_path):
     """
@@ -331,7 +333,7 @@ def _build_summary_lines(counters):
     Builds the list of textual summary lines from a counters dict.
     """
     entries = [
-        ("Total", "total"),
+        ("Total", "all"),
         ("Ghost", "ghost"),
         ("Zombie", "zombie"),
         ("Missing", "missing"),

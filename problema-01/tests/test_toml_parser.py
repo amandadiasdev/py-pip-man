@@ -48,7 +48,6 @@ from py_pip_man.core.parsers.dependencies.toml_parser import parse
 FILENAME = "/project/pyproject.toml"
 
 
-
 def _pep621_content(*deps: str) -> str:
     data = {"project": {"dependencies": list(deps)}}
     return pytoml.dumps(data)
@@ -57,7 +56,6 @@ def _pep621_content(*deps: str) -> str:
 def _poetry_content(**deps) -> str:
     data = {"tool": {"poetry": {"dependencies": dict(deps)}}}
     return pytoml.dumps(data)
-
 
 
 def test_empty_content_returns_empty_observations():
@@ -112,7 +110,6 @@ def test_pep621_version_stored_as_full_string():
     assert result["symbols"]["requests"]["version"] == "requests>=2.0"
 
 
-
 def test_poetry_string_version_is_stored():
     result = parse(FILENAME, _poetry_content(requests="^2.31"))
 
@@ -150,7 +147,6 @@ def test_poetry_python_entry_is_skipped():
     assert "requests" in result["modules"]
 
 
-
 def test_hyphenated_name_normalized_to_underscores():
     result = parse(FILENAME, _poetry_content(**{"some-package": "^1.0"}))
 
@@ -163,7 +159,7 @@ def test_uppercase_name_normalized_to_lowercase():
 
     assert "requests" in result["modules"]
     assert "Requests" not in result["modules"]
-    
+
 
 def test_symbol_has_correct_structure():
     result = parse(FILENAME, _poetry_content(flask="^3.0"))
@@ -193,7 +189,6 @@ def test_binding_kind_is_dependency():
     result = parse(FILENAME, _poetry_content(flask="^3.0"))
 
     assert result["bindings"]["flask"] == ("flask", "dependency")
-
 
 
 def test_pep621_and_poetry_styles_merged():
