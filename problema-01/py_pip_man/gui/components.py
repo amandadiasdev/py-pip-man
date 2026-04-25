@@ -78,10 +78,10 @@ def build_header(parent):
     try:
         if Image is not None and ImageTk is not None and os.path.exists(LOGO_PATH):
             image = Image.open(LOGO_PATH)
-            image.thumbnail((460, 120))
+            image.thumbnail((400, 230))
             state["logo_ref"] = ImageTk.PhotoImage(image)
             tk.Label(left, image=state["logo_ref"], bg=HDR_BG).pack(
-                anchor="w", padx=(5, 0), pady=(8, 8)
+                anchor="w", padx=(3, 0), pady=(6, 6)
             )
         else:
             tk.Label(
@@ -90,7 +90,7 @@ def build_header(parent):
                 bg=HDR_BG,
                 fg=T_TITLE,
                 font=(FONT, 24, "bold"),
-            ).pack(anchor="w", padx=(5, 0), pady=(20, 0))
+            ).pack(anchor="w", padx=(3, 0), pady=(3,2))
     except OSError:
         tk.Label(
             left,
