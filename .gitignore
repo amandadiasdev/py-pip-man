@@ -1,6 +1,0 @@
-
-# Auto-generated test artifacts
-.pytest_cache/
-problema-01/.pytest_cache/
-problema-01/report.csv
-problema-01/tests/acceptance/metrics.log
