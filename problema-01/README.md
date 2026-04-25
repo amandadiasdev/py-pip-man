@@ -439,6 +439,35 @@ When analyzing a project directory, PyPipMan reads all supported files it finds.
 
 ---
 
+## Testing
+
+The test suite uses `pytest` and `pytest-mock`. Tests are organized into:
+
+- `tests/` — unit tests for parsers, analyzers, and the API wrapper.
+- `tests/acceptance/cli/` — acceptance tests mapped to user stories (US01–US08).
+
+**Run the full suite:**
+```bash
+pytest tests/
+```
+
+**Run a specific module:**
+```bash
+pytest tests/test_outdated_analyzer.py -v
+```
+
+**Run only acceptance tests:**
+```bash
+pytest tests/acceptance/
+```
+
+**Generate the acceptance metrics report:**
+```bash
+python tests/acceptance/run_metrics.py
+```
+
+This regenerates `tests/acceptance/acceptance_metrics_report.md` with execution time and peak memory per user story.
+
 ## Project Structure
 
 ```
