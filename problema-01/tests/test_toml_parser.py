@@ -104,16 +104,15 @@ def test_pep621_multiple_dependencies_all_parsed():
     assert {"requests", "flask", "click"}.issubset(result["modules"])
 
 
-def test_pep621_version_stored_as_full_string():
+def test_pep621_version_extracted_without_operators():
     result = parse(FILENAME, _pep621_content("requests>=2.0"))
 
-    assert result["symbols"]["requests"]["version"] == "requests>=2.0"
+    assert result["symbols"]["requests"]["version"] == "2.0"
 
 
 def test_poetry_string_version_is_stored():
     result = parse(FILENAME, _poetry_content(requests="^2.31"))
-
-    assert result["symbols"]["requests"]["version"] == "^2.31"
+    assert result["symbols"]["requests"]["version"] == "2.31"
 
 
 def test_poetry_dict_version_is_extracted():
@@ -128,7 +127,7 @@ def test_poetry_dict_version_is_extracted():
     )
     result = parse(FILENAME, content)
 
-    assert result["symbols"]["httpx"]["version"] == "^0.27"
+    assert result["symbols"]["httpx"]["version"] == "0.27"
 
 
 def test_poetry_dict_without_version_key_stores_empty_string():
@@ -170,7 +169,7 @@ def test_symbol_has_correct_structure():
     assert sym["kind"] == "dependency"
     assert sym["file"] == FILENAME
     assert sym["line"] is None
-    assert sym["version"] == "^3.0"
+    assert sym["version"] == "3.0"
 
 
 def test_line_is_always_none():

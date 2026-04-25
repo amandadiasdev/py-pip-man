@@ -22,6 +22,7 @@ def update_metrics():
         "zombie": "val_zombie",
         "missing": "val_missing",
         "unused": "val_unused",
+        "outdated": "val_outdated",
     }
 
     for key, state_key in mapping.items():

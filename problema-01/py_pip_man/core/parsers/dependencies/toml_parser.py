@@ -5,9 +5,26 @@ Lightweight parser for ``pyproject.toml`` dependency sections using pytoml.
 import tomllib
 from typing import Any, Dict
 from .parser_utils import normalize_package_name, empty_observations
+import re
+
+_PEP621_DEP_PATTERN = re.compile(r"^([a-zA-Z0-9_\-\.]+)\s*(.*)$")
+_VERSION_OPERATORS = "><~!=^"
 
 
 def _extract_version(value: Any) -> str:
+    """
+    Extract a clean version number from a dependency value.
+
+    Handles two input shapes:
+        - str specifier (e.g. ">=2.0", "^1.5", "==3.0") → strips operators.
+        - dict with "version" key (Poetry table form) → extracts and cleans.
+
+    Args:
+        value: Specifier string or Poetry-style dict.
+
+    Returns:
+        Cleaned version number (e.g. "2.0"), or empty string when absent.
+    """
     raw = ""
 
     if isinstance(value, str):
@@ -15,7 +32,8 @@ def _extract_version(value: Any) -> str:
     elif isinstance(value, dict):
         raw = value.get("version", "")
 
-    return raw.strip()
+    cleaned = raw.strip().lstrip(_VERSION_OPERATORS).strip()
+    return cleaned
 
 
 def parse(filename: str, content: str) -> Dict[str, Any]:
@@ -31,8 +49,12 @@ def parse(filename: str, content: str) -> Dict[str, Any]:
     project = data.get("project", {})
     if "dependencies" in project:
         for dep in project["dependencies"]:
-            name = dep.split()[0].split(">=")[0].split("==")[0]
-            dependencies[name] = dep
+            match = _PEP621_DEP_PATTERN.match(dep.strip())
+            if not match:
+                continue
+            dep_name = match.group(1)
+            dep_spec = match.group(2).strip()
+            dependencies[dep_name] = dep_spec
 
     poetry_deps = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
 

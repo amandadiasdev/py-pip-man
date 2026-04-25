@@ -42,13 +42,14 @@ def make_api_request(url: str, method: str = "GET", body: str = None) -> dict:
     Returns:
         Dictionary with the data returned by the API, or {} on failure.
     """
+    if method not in {"GET", "POST"}:
+        raise ValueError(f"Unsupported HTTP method: '{method}'")
+
     try:
         if method == "GET":
             response = requests.get(url, timeout=TIMEOUT)
-        elif method == "POST":
-            response = requests.post(url, data=body, timeout=TIMEOUT)
         else:
-            raise ValueError(f"Unsupported HTTP method: '{method}'")
+            response = requests.post(url, data=body, timeout=TIMEOUT)
 
         response.raise_for_status()
         return response.json()

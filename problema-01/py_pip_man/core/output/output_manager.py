@@ -41,7 +41,11 @@ def save_multiple_csv_reports(result: Dict, filepath: str) -> str:
         if not items:
             continue  # skip empty sections
 
-        df = DataFrame(items)
+        dict_items = [item for item in items if isinstance(item, dict)]
+        if not dict_items:
+            continue  # skip sections that contain only non-tabular data
+
+        df = DataFrame(dict_items)
         full_filepath = f"{filepath}_{section.get('type', 'unknown')}.csv"
         df.to_csv(full_filepath, index=False)
 
@@ -64,6 +68,8 @@ def save_csv_report(result: Dict, filepath: str) -> str:
             try:
                 section_type = section.get("type", "unknown")
                 for item in section.get("items", []):
+                    if not isinstance(item, dict):
+                        continue
                     item_with_type = {"type": section_type, **item}
                     rows.append(item_with_type)
 
@@ -72,6 +78,7 @@ def save_csv_report(result: Dict, filepath: str) -> str:
                     f"Warning: Skipping section'{section}' due to a formatting error: {e}"
                 )
                 continue
+            
 
         if rows:
             df = DataFrame(rows)

@@ -69,8 +69,9 @@ def analyze_cmd(path: str, show_graph: bool, graph_edges: bool, output: str) -> 
     click.echo(format_result(result))
 
     if output:
-        filepath, format = output.split(".", 1) if "." in output else (output, "json")
-        export_results(result, filepath, format_type=format)
+        filepath, ext = os.path.splitext(output)
+        fmt = ext.lstrip(".") or "json"
+        export_results(result, filepath, format_type=fmt)
 
     if show_graph or graph_edges:
         click.echo(format_graph_summary(dependency_graph))
@@ -112,10 +113,13 @@ def check_cmd(
         sys.exit(1)
 
     click.echo(format_result(result))
+    if show_graph:
+        click.echo(format_graph_summary(dependency_graph))
 
     if output:
-        filepath, format = output.split(".", 1) if "." in output else (output, "json")
-        export_results(result, filepath, format_type=format)
+        filepath, ext = os.path.splitext(output)
+        fmt = ext.lstrip(".") or "json"
+        export_results(result, filepath, format_type=fmt)
 
     issues = (
         _extract_items(result.get("ghost_dependencies"))
