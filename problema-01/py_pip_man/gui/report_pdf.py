@@ -3,7 +3,7 @@ PDF report generator for the GUI export flow.
 
 Orchestrates page layout, section rendering, and page breaks for the
 analysis report. Column/table rendering is split into two blocks:
-standard dependencies (declared, ghost, zombie, missing, unused) and
+standard dependencies (total, ghost, zombie, missing, unused) and
 outdated dependencies (with the latest available version shown).
 """
 
@@ -331,8 +331,7 @@ def _build_summary_lines(counters):
     Builds the list of textual summary lines from a counters dict.
     """
     entries = [
-        ("Total dependencies", "all"),
-        ("Declared", "declared"),
+        ("Total", "total"),
         ("Ghost", "ghost"),
         ("Zombie", "zombie"),
         ("Missing", "missing"),
