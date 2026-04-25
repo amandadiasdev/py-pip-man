@@ -6,6 +6,7 @@ import tomllib
 from typing import Any, Dict
 from .parser_utils import normalize_package_name, empty_observations
 
+
 def _extract_version(value: Any) -> str:
     raw = ""
 

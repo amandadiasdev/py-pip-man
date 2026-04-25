@@ -7,6 +7,7 @@ import tomllib
 from typing import Any, Dict
 from .parser_utils import normalize_package_name, empty_observations
 
+
 def _extract_version(pkg: Dict[str, Any]) -> str | None:
     """
     Reads the version field from a package entry.

@@ -27,7 +27,6 @@ _DARK = {
     "BLUE": "#57A7FF",
     "HDR_T_MID": "#B0BCE0",
 }
-
 _LIGHT = {
     "BG": "#F0F4FF",
     "HDR_BG": "#0F172B",

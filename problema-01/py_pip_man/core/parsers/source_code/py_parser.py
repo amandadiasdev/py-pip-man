@@ -3,10 +3,8 @@ Python source-file parser.
 """
 
 import ast
-
 from networkx import DiGraph
 from typing import Any, Dict
-
 from py_pip_man.core.parsers.source_code.program_structure import (
     build_ast_graph,
     walk_ast_graph,

@@ -1,7 +1,6 @@
 import os
 import tkinter as tk
 from tkinter import ttk
-
 from py_pip_man.gui.state import state
 from py_pip_man.gui.constants import (
     BG,

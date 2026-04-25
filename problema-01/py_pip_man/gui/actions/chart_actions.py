@@ -1,10 +1,10 @@
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-
 from py_pip_man.gui.state import state
 from py_pip_man.gui.services import calculate_counters
 from py_pip_man.gui.constants import BG, T_MAIN, T_MID, BORDER
 from py_pip_man.gui.constants import BG, T_MAIN, T_MID, BORDER, DEPENDENCY_TYPES
+
 
 def update_chart():
     """

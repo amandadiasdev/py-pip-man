@@ -1,6 +1,5 @@
 import os
 import tkinter as tk
-
 from py_pip_man.gui.state import state
 from py_pip_man.gui.services import calculate_counters, filter_rows
 from py_pip_man.gui.constants import BG, TAB_ON, T_TITLE, T_MID

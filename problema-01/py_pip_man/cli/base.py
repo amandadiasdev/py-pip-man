@@ -16,12 +16,9 @@ from py_pip_man.cli.utils import (
     dim,
     section,
 )
-
-""
 from py_pip_man.core.output.output_manager import export_results
 from py_pip_man.gui.dashboard import start_gui
 
-# Helpers
 
 
 def _extract_items(result_section):

@@ -6,8 +6,9 @@ observations of an entire project, where the "root" path replaces the
 single filename.
 """
 
-from typing import Any, Dict, Set
 import sys as stdlib_sys
+from typing import Any, Dict, Set
+
 
 def analyze(observations: Dict[str, Any]) -> Dict[str, Any]:
     resolved_usage: Set[str] = set(observations["usages"])

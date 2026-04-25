@@ -4,10 +4,8 @@ Analysis coordinator.
 
 import os
 import sys
-
 from networkx import DiGraph, compose
 from typing import Any, Dict, List, Set, Tuple, Optional
-
 from py_pip_man.config import (
     DEFAULT_IGNORED_DIRS,
     DEFAULT_IGNORED_FILES,
@@ -15,25 +13,31 @@ from py_pip_man.config import (
     SUPPORTED_REQ_FILES,
     PACKAGE_IMPORT_ALIASES,
 )
-
 from py_pip_man.core.parsers.source_code.py_parser import (
     extract_tokens as py_extract_tokens,
 )
 from py_pip_man.core.parsers.dependencies.factory import (
     extract_tokens as req_extract_tokens,
 )
-
 from py_pip_man.core.parsers.source_code.utils import (
     is_valid_token,
     add_labeled_nodes,
 )
-
 from py_pip_man.core.analyzers.import_analyzers import ghost_analyzer as import_ghost
 from py_pip_man.core.analyzers.import_analyzers import zombie_analyzer as import_zombie
 from py_pip_man.core.analyzers.usage_analyzers import ghost_analyzer as usage_ghost
 from py_pip_man.core.analyzers.usage_analyzers import zombie_analyzer as usage_zombie
 from py_pip_man.core.analyzers.package_analyzers import outdated_analyzer
 from py_pip_man.core.api_wrapper import get_dependency_metrics
+
+_ENRICHABLE_CATEGORIES = {
+    "declared_dependencies",
+    "unused_dependencies",
+    "outdated_dependencies",
+    "ghost_dependencies",
+    "zombie_dependencies",
+    "missing_dependencies",
+}
 
 
 def _empty_observations() -> Dict[str, Any]:
@@ -474,16 +478,6 @@ def analyze_project(
 
     result = enrich_with_metrics(result)
     return global_graph, result
-
-
-_ENRICHABLE_CATEGORIES = {
-    "declared_dependencies",
-    "unused_dependencies",
-    "outdated_dependencies",
-    "ghost_dependencies",
-    "zombie_dependencies",
-    "missing_dependencies",
-}
 
 
 def enrich_with_metrics(result: dict) -> dict:

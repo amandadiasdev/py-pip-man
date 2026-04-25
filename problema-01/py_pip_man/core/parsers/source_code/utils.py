@@ -10,7 +10,6 @@ Provides:
 import ast
 import builtins
 import keyword
-
 from networkx import DiGraph
 from typing import List, Set
 

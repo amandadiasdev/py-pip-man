@@ -3,6 +3,7 @@ import sys
 import subprocess
 from tkinter import messagebox
 
+
 def open_file(path):
     """
     Opens a file using the operating system's default application.
@@ -20,4 +21,3 @@ def open_file(path):
             subprocess.call(["xdg-open", path])
     except OSError as error:
         messagebox.showerror("Error opening file", str(error))
-

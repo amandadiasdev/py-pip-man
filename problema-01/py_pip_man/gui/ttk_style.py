@@ -1,5 +1,4 @@
 from tkinter import ttk
-
 from py_pip_man.gui.constants import (
     BG,
     HDR_BG,
@@ -10,6 +9,7 @@ from py_pip_man.gui.constants import (
     T_TITLE,
     FONT,
 )
+
 
 def configure_style():
     """

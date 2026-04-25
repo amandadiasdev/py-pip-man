@@ -12,7 +12,6 @@ from datetime import datetime
 
 PYPI_BASE_URL = "https://pypi.org/pypi"
 TIMEOUT = 10
-
 PYPI_ATTRIBUTE_MAP: Dict[str, str] = {
     "name": "info.name",
     "last_version": "info.version",
@@ -140,6 +139,7 @@ def get_attribute(data: dict, attribute: str) -> str:
         return str(result) if result is not None else ""
     except (KeyError, TypeError):
         return ""
+
 
 def get_dependency_metrics(package_name: str, version: str | None = None) -> Dict[str, Any]:
     """

@@ -6,10 +6,11 @@ dictionaries into human-readable and machine-processable formats.
 It supports JSON serialization and CSV flattening, specifically designed 
 to handle 'ghost', 'zombie', 'missing', and 'unused' dependency lists.
 """
+
 import json
 from pandas import DataFrame
-
 from typing import Dict, List, Callable
+
 
 def save_json_report(analysis_results: Dict[str, List[str]], filepath: str) -> str:
     """
@@ -30,6 +31,7 @@ def save_json_report(analysis_results: Dict[str, List[str]], filepath: str) -> s
         print(f"Error saving JSON: {e}")
         raise
 
+
 def save_multiple_csv_reports(result: Dict, filepath: str) -> str:
     """
     Save one CSV per analyzer section.
@@ -45,6 +47,7 @@ def save_multiple_csv_reports(result: Dict, filepath: str) -> str:
         df.to_csv(full_filepath, index=False)
 
     return filepath
+
 
 def save_csv_report(result: Dict, filepath: str) -> str:
     """
