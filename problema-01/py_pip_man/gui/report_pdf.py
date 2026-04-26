@@ -128,6 +128,7 @@ def _try_draw_logo(pdf, height, logo_path):
             width=LOGO_WIDTH,
             height=LOGO_HEIGHT,
             preserveAspectRatio=True,
+            mask="auto",  # ← adiciona esta linha
         )
         return True
     except OSError:
