@@ -111,11 +111,7 @@ def calculate_counters(result: dict) -> dict:
     for key, status, _ in DEPENDENCY_TYPES:
         counters[status] = len(get_items(result, key))
 
-    all_names = set()
-    for key, _, _ in DEPENDENCY_TYPES:
-        for item in get_items(result, key):
-            all_names.add(extract_item_name(item))
-    counters["all"] = len(all_names)
+    counters["all"] = len(get_items(result, "total_dependencies"))
 
     return counters
 
@@ -124,9 +120,9 @@ def filter_rows(rows: list, active_filter: str) -> list:
     """
     Filters table rows based on the selected filter.
 
-    Returns all rows if the "all" filter is active, otherwise returns
-    only the rows that match the selected status.
+    Returns rows with status "total" if the "all" filter is active,
+    otherwise returns only the rows that match the selected status.
     """
     if active_filter == "all":
-        return rows
+        return [row for row in rows if row["status"] == "total"]
     return [row for row in rows if row["status"] == active_filter]

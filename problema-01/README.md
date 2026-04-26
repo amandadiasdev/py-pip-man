@@ -49,13 +49,15 @@ Given a Python project directory (or a single dependency/source file), PyPipMan:
 
 | Feature | Description |
 |---|---|
-| 👻 Ghost dependencies | Imports used in code but **not declared** as dependencies |
-| 🧟 Zombie dependencies | Dependencies declared or imported but **never actually used** |
-| 📦 Declared dependencies | Full list of dependencies found in config files |
+| 👻 Ghost dependencies | Names used in code with **no backing import** (e.g. `requests.get(...)` without `import requests`) |
+| 🧟 Zombie dependencies | Imports that exist in the source but are **never referenced** anywhere |
+| 📦 Total dependencies | Full list of dependencies found in config files |
 | ❌ Missing dependencies | Modules imported but absent from any config file |
 | 🗑️ Unused dependencies | Declared packages not referenced anywhere in the source code |
 | 🕰️ Outdated dependencies | Packages with a newer version available on PyPI |
 | 🖥️ GUI Dashboard | Interactive Tkinter dashboard with charts, filters, and light/dark themes |
+| ⌨️ CLI | Click-based command line with `analyze`, `check`, and `graph` commands |
+| 📟 TUI | Arrow-key-navigable terminal menu built with `rich` and `prompt_toolkit` |
 | 📄 PDF Report | Full PDF report with summary and dependency table |
 | 📊 CSV Export | Flat CSV export for tracking dependencies over time |
 | 🔗 Dependency Graph | NetworkX graph of file → module relationships |
@@ -381,7 +383,7 @@ Checking project: /home/user/my_project
     at: src/utils.py:3
 
 ──────────────────────────────
-  📦  Declared Dependencies
+  📦  Total Dependencies
 ──────────────────────────────
   • requests
   • numpy
