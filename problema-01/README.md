@@ -64,30 +64,11 @@ Given a Python project directory (or a single dependency/source file), PyPipMan:
 
 ---
 
-## Architecture
+## Architecture Overview
 
 PyPipMan is organized in layers. Each layer has a single responsibility and communicates with adjacent layers through well-defined interfaces.
 
-```
-Entry Point (__main__.py)
-       │
-       ▼
-   CLI Layer (cli/)
-       │
-       ▼
-  Coordinator (core/analyzers/coordinator.py)
-       │
-  ┌────┴────┐
-  ▼         ▼
-Parsers   Analyzers
-(core/parsers/)  (core/analyzers/)
-       │
-       ▼
-  API Wrapper (core/api_wrapper.py)
-       │
-       ▼
-  Output (core/output/ + gui/)
-```
+<img src="docs/img/architecture_diagram.jpg" alt="Architecture" width="600">
 
 ### Entry Points
 
