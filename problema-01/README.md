@@ -182,7 +182,7 @@ All dependency parsers return the same observations dict structure, populating `
 
 Located in `core/api_wrapper.py`.
 
-Thin wrapper around the [PyPI REST API](https://pypi.org/pypi/{package}/json).
+Thin wrapper around the *PyPI REST API* at `https://pypi.org/pypi/{package}/json`.
 
 | Function | Description |
 |---|---|
