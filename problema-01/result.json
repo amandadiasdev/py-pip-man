@@ -1,0 +1,168 @@
+{
+    "ghost_dependencies": {
+        "type": "ghost_dependencies",
+        "items": []
+    },
+    "zombie_dependencies": {
+        "type": "zombie_dependencies",
+        "items": [
+            {
+                "name": "annotations",
+                "file": "py_pip_man/cli/utils.py",
+                "line": 5,
+                "version": null,
+                "module": "__future__",
+                "kind": "imported_item"
+            },
+            {
+                "name": "bullet_list",
+                "file": "py_pip_man/cli/base.py",
+                "line": 12,
+                "version": null,
+                "module": "py_pip_man",
+                "kind": "imported_item"
+            },
+            {
+                "name": "chart_actions",
+                "file": null,
+                "line": null,
+                "version": null,
+                "module": null,
+                "kind": "import"
+            },
+            {
+                "name": "extract_tokens",
+                "file": "py_pip_man/core/parsers/source_code/__init__.py",
+                "line": 5,
+                "version": null,
+                "module": "py_pip_man",
+                "kind": "imported_item"
+            },
+            {
+                "name": "usage_zombie",
+                "file": "py_pip_man/core/analyzers/coordinator.py",
+                "line": 33,
+                "version": null,
+                "module": "py_pip_man",
+                "kind": "imported_item"
+            }
+        ]
+    },
+    "declared_dependencies": {
+        "type": "declared_dependencies",
+        "items": [
+            {
+                "name": "click",
+                "module": "click",
+                "kind": "dependency",
+                "file": "py_pip_man/pyproject.toml",
+                "line": null,
+                "version": "click>=8.0.0"
+            },
+            {
+                "name": "networkx",
+                "module": "networkx",
+                "kind": "dependency",
+                "file": "py_pip_man/pyproject.toml",
+                "line": null,
+                "version": "networkx>=3.0"
+            },
+            {
+                "name": "requests",
+                "module": "requests",
+                "kind": "dependency",
+                "file": "py_pip_man/pyproject.toml",
+                "line": null,
+                "version": "requests>=2.32.5"
+            }
+        ]
+    },
+    "missing_dependencies": {
+        "type": "missing_dependencies",
+        "items": [
+            {
+                "name": "PIL",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "matplotlib",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "pandas",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "prompt_toolkit",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "py_pip_man",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "pytoml",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "reportlab",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            },
+            {
+                "name": "rich",
+                "file": null,
+                "line": null,
+                "version": null,
+                "kind": "module"
+            }
+        ]
+    },
+    "unused_dependencies": {
+        "type": "unused_dependencies",
+        "items": []
+    },
+    "outdated_dependencies": {
+        "type": "outdated_dependencies",
+        "items": [
+            {
+                "name": "click",
+                "installed_version": "click>=8.0.0",
+                "latest_version": "8.3.2",
+                "status": "outdated"
+            },
+            {
+                "name": "networkx",
+                "installed_version": "networkx>=3.0",
+                "latest_version": "3.6.1",
+                "status": "outdated"
+            },
+            {
+                "name": "requests",
+                "installed_version": "requests>=2.32.5",
+                "latest_version": "2.33.1",
+                "status": "outdated"
+            }
+        ]
+    }
+}

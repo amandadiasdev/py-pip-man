@@ -1,0 +1,11 @@
+[project]
+name = "test-project"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.33.1",
+    "flask>=3.0.0",
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "click>=8.1.7",
+]
