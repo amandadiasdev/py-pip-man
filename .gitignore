@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+problema-01/.pytest_cache/
+problema-01/report.csv
+problema-01/tests/acceptance/metrics.log
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+
+# IDEs and Editors
+.idea/
+.vscode/
+
+# Jupyter Notebook
+.ipynb_checkpoints
